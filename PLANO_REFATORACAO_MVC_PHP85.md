@@ -178,11 +178,11 @@ final readonly class AuthorizeController extends Controller
 ## 6. Plano de Execução (Fases)
 
 ### Fase 1: Preparação e Configuração
-- [ ] **1.1** Validar versão do PHP localmente (`php -v`) antes de iniciar. Garantir que o ambiente rode PHP 8.5.
-- [ ] **1.2** Criar `composer.json` com autoload PSR-4 (conforme proposto acima)
-- [ ] **1.3** Criar estrutura de pastas base (app/, public/, routes/, storage/, bootstrap/)
-- [ ] **1.4** Configurar `.gitignore` adequado
-- [ ] **1.5** Adicionar `declare(strict_types=1);` como regra obrigatória em todos os arquivos
+- [x] **1.1** Validar versão do PHP localmente (`php -v`) antes de iniciar. Garantir que o ambiente rode PHP 8.5.
+- [x] **1.2** Criar `composer.json` com autoload PSR-4 (conforme proposto acima)
+- [x] **1.3** Criar estrutura de pastas base (app/, public/, routes/, storage/, bootstrap/)
+- [x] **1.4** Configurar `.gitignore` adequado
+- [x] **1.5** Adicionar `declare(strict_types=1);` como regra obrigatória em todos os arquivos
 
 ### Fase 2: Núcleo da Aplicação
 - [ ] **2.1** Criar `app/Core/Application.php` - Classe principal
