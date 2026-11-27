@@ -185,12 +185,12 @@ final readonly class AuthorizeController extends Controller
 - [x] **1.5** Adicionar `declare(strict_types=1);` como regra obrigatória em todos os arquivos
 
 ### Fase 2: Núcleo da Aplicação
-- [ ] **2.1** Criar `app/Core/Application.php` - Classe principal
-- [ ] **2.2** Criar `app/Core/Router.php` - Sistema de rotas com suporte a atributos (reflection)
-- [ ] **2.3** Criar `app/Core/Request.php` - Abstração de requisição
-- [ ] **2.4** Criar `app/Core/Response.php` - Abstração de resposta
-- [ ] **2.5** Criar `app/Core/Controller.php` - Base Controller
-- [ ] **2.6** Criar `bootstrap/app.php` - Bootstrap da aplicação
+- [x] **2.1** Criar `app/Core/Application.php` - Classe principal
+- [x] **2.2** Criar `app/Core/Router.php` - Sistema de rotas com suporte a atributos (reflection)
+- [x] **2.3** Criar `app/Core/Request.php` - Abstração de requisição
+- [x] **2.4** Criar `app/Core/Response.php` - Abstração de resposta
+- [x] **2.5** Criar `app/Core/Controller.php` - Base Controller
+- [x] **2.6** Criar `bootstrap/app.php` - Bootstrap da aplicação
 
 ### Fase 3: Configuração, Enums, Attributes e Helpers
 - [ ] **3.1** Migrar configurações para `app/Config/`
@@ -199,7 +199,7 @@ final readonly class AuthorizeController extends Controller
   - `Clients.php` - Clientes cadastrados
   - `Users.php` - Usuários cadastrados
 - [ ] **3.2** Criar Enums em `app/Enums/` (GrantType, ResponseType, TokenType, ErrorCode)
-- [ ] **3.3** Criar Attributes em `app/Attributes/` (Route, Middleware)
+- [x] **3.3** Criar Attributes em `app/Attributes/` (Route, Middleware)
 - [ ] **3.4** Criar Contracts/Interfaces em `app/Contracts/`
 - [ ] **3.5** Criar `app/Helpers/functions.php` - Helpers globais
 
@@ -271,7 +271,7 @@ final readonly class AuthorizeController extends Controller
 - [ ] Todos os arquivos possuem `declare(strict_types=1);`
 - [ ] Enums utilizados ao invés de strings mágicas onde apropriado
 - [ ] Value Objects imutáveis com `readonly` para dados sensíveis
-- [ ] Suporte a atributos para rotas implementado
+- [x] Suporte a atributos para rotas implementado
 - [ ] Todos os endpoints OAuth2 funcionam
 - [ ] Fluxo Authorization Code funciona
 - [ ] Fluxo PKCE funciona
