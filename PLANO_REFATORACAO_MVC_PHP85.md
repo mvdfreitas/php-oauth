@@ -193,15 +193,15 @@ final readonly class AuthorizeController extends Controller
 - [x] **2.6** Criar `bootstrap/app.php` - Bootstrap da aplicação
 
 ### Fase 3: Configuração, Enums, Attributes e Helpers
-- [ ] **3.1** Migrar configurações para `app/Config/`
+- [x] **3.1** Migrar configurações para `app/Config/`
   - `App.php` - Configurações gerais
   - `OAuth.php` - Configurações OAuth2
   - `Clients.php` - Clientes cadastrados
   - `Users.php` - Usuários cadastrados
-- [ ] **3.2** Criar Enums em `app/Enums/` (GrantType, ResponseType, TokenType, ErrorCode)
+- [x] **3.2** Criar Enums em `app/Enums/` (GrantType, ResponseType, TokenType, ErrorCode)
 - [x] **3.3** Criar Attributes em `app/Attributes/` (Route, Middleware)
-- [ ] **3.4** Criar Contracts/Interfaces em `app/Contracts/`
-- [ ] **3.5** Criar `app/Helpers/functions.php` - Helpers globais
+- [x] **3.4** Criar Contracts/Interfaces em `app/Contracts/`
+- [x] **3.5** Criar `app/Helpers/functions.php` - Helpers globais
 
 ### Fase 4: Services (Regras de Negócio)
 - [ ] **4.1** `app/Services/OAuth/OAuthService.php` - Lógica principal OAuth2 (usar `match` para grant types)
