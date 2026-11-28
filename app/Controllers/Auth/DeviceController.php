@@ -14,7 +14,6 @@ use App\Contracts\UserRepositoryInterface;
 use App\Core\Controller;
 use App\Core\Request;
 use App\Core\Response;
-use App\Core\View;
 use App\Services\OAuth\OAuthException;
 
 final readonly class DeviceController extends Controller
@@ -28,7 +27,6 @@ final readonly class DeviceController extends Controller
         private StorageInterface $storage,
         private UserRepositoryInterface $users,
         private OAuth $config,
-        private View $views,
     ) {
         parent::__construct($request);
     }
@@ -43,22 +41,6 @@ final readonly class DeviceController extends Controller
 
         try {
             return $this->noStoreJson($this->oauth->authorizeDevice($clientId, $scope));
-        } catch (OAuthException $exception) {
-            return $this->oauthError($exception);
-        }
-    }
-
-    #[Route(method: 'GET', path: '/device/verify')]
-    public function verifyForm(): Response
-    {
-        try {
-            $userCode = $this->stringParam($this->request->all(), 'user_code') ?? '';
-
-            return $this->html($this->views->render('auth/device', [
-                'title' => 'Verificar dispositivo',
-                'userCode' => $userCode,
-                'error' => null,
-            ]));
         } catch (OAuthException $exception) {
             return $this->oauthError($exception);
         }

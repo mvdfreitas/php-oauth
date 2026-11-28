@@ -16,14 +16,6 @@ use App\Contracts\TokenRepositoryInterface;
 use App\Contracts\TokenServiceInterface;
 use App\Contracts\TotpServiceInterface;
 use App\Contracts\UserRepositoryInterface;
-use App\Controllers\Auth\AuthorizeController;
-use App\Controllers\Auth\DeviceController;
-use App\Controllers\Auth\IntrospectController;
-use App\Controllers\Auth\RevokeController;
-use App\Controllers\Auth\TokenController;
-use App\Controllers\Auth\UserInfoController;
-use App\Controllers\Debug\DebugController;
-use App\Controllers\Discovery\WellKnownController;
 use App\Core\Application;
 use App\Core\Container;
 use App\Core\Router;
@@ -101,17 +93,14 @@ $container->set(View::class, new View(dirname(__DIR__) . '/app/Views'));
 
 $router = new Router($container);
 
-foreach ([
-    AuthorizeController::class,
-    TokenController::class,
-    UserInfoController::class,
-    DeviceController::class,
-    RevokeController::class,
-    IntrospectController::class,
-    WellKnownController::class,
-    DebugController::class,
-] as $controllerClass) {
-    $router->registerController($controllerClass);
+foreach (['routes/api.php', 'routes/web.php'] as $routes) {
+    $register = require dirname(__DIR__) . '/' . $routes;
+
+    if (!is_callable($register)) {
+        throw new RuntimeException(sprintf('Arquivo de rotas inválido: %s', $routes));
+    }
+
+    $register($router);
 }
 
 return new Application($router);

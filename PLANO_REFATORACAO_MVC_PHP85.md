@@ -2,18 +2,18 @@
 
 ## 1. Análise do Projeto Atual
 
-### Estado Atual (após fases 1-7)
+### Estado Atual (após fases 1-8)
 - **Composer** - `composer.json` com PSR-4 `App\` → `app/` e autoload de `app/Helpers/functions.php`
-- **Namespaces** - Código novo em `app/` com `declare(strict_types=1);` em todos os 68 arquivos de `app/` e `bootstrap/`
+- **Namespaces** - Código novo com `declare(strict_types=1);` em todos os 75 arquivos de `app/`, `bootstrap/`, `routes/` e `public/`
 - **Arquitetura em camadas** - `Config`, `Contracts`, `Enums`, `Helpers`, `Services`, `Models`, `ValueObjects` e `Repositories` implementados
 - **Legado ainda procedural** - `server/oauth2_complete.php` e `server/oauth2_server.php` permanecem como referência/compatibilidade
 - **Controllers** - Implementados e registrados no bootstrap com injeção via `Container` (fase 6)
 - **Views** - Sistema simples de templates implementado (fase 7)
-- **Arquivos de rotas** - Ainda pendentes (fase 8)
+- **Rotas e ponto de entrada** - `routes/api.php`, `routes/web.php`, `public/index.php` e compatibilidade legada implementados (fase 8)
 - **Storage** - `StorageService` com escrita atômica; local atual ainda `session/oauth2_storage.json` (migração para `storage/` na fase 10)
 
 ### Pontos a refatorar
-1. **Separação de responsabilidades** - Camadas de domínio, controllers e views concluídos; rotas/ponto de entrada pendentes na fase 8
+1. **Separação de responsabilidades** - Camadas de domínio, controllers, views, rotas e front controller concluídos; cliente legado pendente na fase 9
 2. **Namespaces** - Concluído com PSR-4
 3. **Composer** - Concluído com autoload PSR-4 e autoload otimizado
 4. **Organização** - Concluído para `app/`; `client/` e `server/` ainda na estrutura legada
@@ -228,7 +228,7 @@ final readonly class AuthorizeController extends Controller
   - `app/Repositories/AuthCodeRepository.php`
 - [x] **5.4** Utilizar property hooks caso algum modelo precise de computação
 
-> **Status atual:** fases 1-7 concluídas e validadas. Próxima etapa: **Fase 8 - Rotas e Ponto de Entrada**. As fases 8-10 permanecem pendentes até que rotas, front controller e migração final sejam implementados.
+> **Status atual:** fases 1-8 concluídas e validadas. Próxima etapa: **Fase 9 - Migração do Cliente**. As fases 9-10 permanecem pendentes até que o cliente legado e a migração final sejam implementados.
 
 ### Fase 6: Controllers
 - [x] **6.1** `app/Controllers/Auth/AuthorizeController.php` - Endpoint authorize (usar atributos #[Route])
@@ -253,10 +253,11 @@ final readonly class AuthorizeController extends Controller
 - [x] **7.3** Integrar views nos controllers (authorize com login/MFA/consentimento, device verify e debug com negociação de conteúdo)
 
 ### Fase 8: Rotas e Ponto de Entrada
-- [ ] **8.1** Criar `routes/web.php` - Rotas web
-- [ ] **8.2** Criar `routes/api.php` - Rotas API OAuth2
-- [ ] **8.3** Criar `public/index.php` - Front controller
-- [ ] **8.4** Criar `public/oauth.php` ou manter compatibilidade com URLs antigas
+- [x] **8.1** Criar `routes/web.php` - Rotas web (authorize, device verify, debug)
+- [x] **8.2** Criar `routes/api.php` - Rotas API OAuth2 (token, userinfo, device, revoke, introspect, discovery)
+- [x] **8.3** Criar `public/index.php` - Front controller
+- [x] **8.4** Criar `public/oauth.php` e shims `public/oauth2_complete.php` / `public/oauth2_server.php` para compatibilidade com URLs antigas
+- [x] **8.5** Extrair `DeviceVerifyController` para separar a tela web do endpoint OAuth2 de device authorization
 
 ### Fase 9: Migração do Cliente
 - [ ] **9.1** Reorganizar `client/` seguindo MVC também (opcional mas recomendado)
@@ -267,21 +268,22 @@ final readonly class AuthorizeController extends Controller
 - [ ] **10.2** Verificar compatibilidade de URLs
 - [ ] **10.3** Migrar storage de `session/oauth2_storage.json` para `storage/`
 - [ ] **10.4** Atualizar README.md
-- [x] **10.5** Verificar com `php -l` em todos os arquivos de `app/` e `bootstrap/`
+- [x] **10.5** Verificar com `php -l` em todos os arquivos de `app/`, `bootstrap/`, `routes/` e `public/`
 - [ ] **10.6** Checar por possíveis deprecações PHP 8.5
 - [x] **10.7** Rodar `composer dump-autoload -o`
 
 ## 7. Checklist de Validação
 
-> Os itens de fluxo abaixo foram validados na camada de serviços (`verify_phase4.php`, `verify_saml.php`) e, após as fases 6-7, também via despacho `Router`/`Application` (`verify_phase6.php`), incluindo renderização HTML, MFA/TOTP e consentimento. A exposição pública via `public/index.php` depende da fase 8.
+> Os itens de fluxo abaixo foram validados na camada de serviços (`verify_phase4.php`, `verify_saml.php`), via despacho `Router`/`Application` (`verify_phase6.php`) e, após a fase 8, também pelos entry points públicos (`verify_phase8.php`), incluindo `public/index.php`, `public/oauth.php` e os shims legados.
 
-- [x] `composer dump-autoload -o` funciona sem erros (59 classes)
-- [x] Todos os arquivos de `app/` e `bootstrap/` possuem `declare(strict_types=1);`
+- [x] `composer dump-autoload -o` funciona sem erros (60 classes)
+- [x] Todos os arquivos de `app/`, `bootstrap/`, `routes/` e `public/` possuem `declare(strict_types=1);`
 - [x] Enums utilizados ao invés de strings mágicas onde apropriado
 - [x] Value Objects imutáveis com `readonly` para dados sensíveis
 - [x] Suporte a atributos para rotas implementado
 - [x] Todos os endpoints OAuth2 funcionam via despacho `Router`/`Application` (fase 6)
 - [x] Views HTML renderizam com escape e sem exposição de segredos (fase 7)
+- [x] Front controller e URLs legadas funcionam via `public/` (fase 8)
 - [x] Fluxo Authorization Code funciona (serviços)
 - [x] Fluxo PKCE funciona (serviços)
 - [x] MFA/TOTP funciona (serviços)
@@ -290,7 +292,7 @@ final readonly class AuthorizeController extends Controller
 - [x] SAML2 Bearer funciona (serviços)
 - [x] Token Introspection funciona (serviços)
 - [x] Token Revocation funciona (serviços)
-- [ ] Cliente ainda consegue se comunicar (validação ponta a ponta pendente)
+- [ ] Cliente legado `client/` ainda consegue se comunicar (validação ponta a ponta pendente na fase 9)
 - [x] Storage persiste corretamente
 - [x] Sem warnings/erros PHP nos arquivos novos (`php -l` + scripts)
 - [ ] PHPStan/Psalm configurado para PHP 8.5 (futuro)

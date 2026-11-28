@@ -41,6 +41,19 @@ final readonly class Request
         );
     }
 
+    public function withUri(string $uri): self
+    {
+        return new self(
+            $this->method,
+            $uri,
+            $this->query,
+            $this->body,
+            $this->cookies,
+            $this->files,
+            $this->server,
+        );
+    }
+
     public function method(): string
     {
         return $this->method;
