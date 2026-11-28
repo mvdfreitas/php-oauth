@@ -25,5 +25,8 @@ interface TokenServiceInterface
     /** @return array{type: TokenType, data: array<string, mixed>}|null */
     public function find(string $token, ?string $typeHint = null): ?array;
 
+    /** @return array<string, mixed>|null */
+    public function consumeRefreshToken(string $token, ?string $clientId = null): ?array;
+
     public function revoke(string $token, ?string $typeHint = null, ?string $clientId = null): bool;
 }

@@ -2,21 +2,21 @@
 
 ## 1. Análise do Projeto Atual
 
-### Estado Atual
-- **Sem Composer** - Não possui `composer.json`
-- **Arquitetura procedural** - Tudo em um único arquivo (`server/oauth2_complete.php` com ~1400 linhas, `server/oauth2_server.php` ~593 linhas)
-- **Sem namespaces** - Código PHP puro sem `namespace`
-- **Lógica misturada** - Rotas, regras de negócio, views HTML, validação tudo junto
-- **Sessão e storage global** - Uso extensivo de `global` e `$_SESSION`
-- **Arquivos múltiplos** - `server/`, `client/`, `session/` com estrutura bem simples
+### Estado Atual (após fases 1-5)
+- **Composer** - `composer.json` com PSR-4 `App\` → `app/` e autoload de `app/Helpers/functions.php`
+- **Namespaces** - Código novo em `app/` com `declare(strict_types=1);` em todos os 47 arquivos de `app/` e `bootstrap/`
+- **Arquitetura em camadas** - `Config`, `Contracts`, `Enums`, `Helpers`, `Services`, `Models`, `ValueObjects` e `Repositories` implementados
+- **Legado ainda procedural** - `server/oauth2_complete.php` e `server/oauth2_server.php` permanecem como referência/compatibilidade
+- **Controllers, views e rotas** - Ainda não migrados; pastas criadas, mas vazias (fases 6-8)
+- **Storage** - `StorageService` com escrita atômica; local atual ainda `session/oauth2_storage.json` (migração para `storage/` na fase 10)
 
 ### Pontos a refatorar
-1. **Separação de responsabilidades** - Aplicar MVC (Model, View, Controller)
-2. **Namespaces** - Usar PSR-4 com namespaces
-3. **Composer** - Adicionar autoload PSR-4
-4. **Organização** - Reestruturar pastas de forma lógica
-5. **Nomenclatura** - Renomear arquivos para seguir convenções PHP modernas (PascalCase para classes, etc.)
-6. **Reutilização** - Extrair serviços, helpers, validações
+1. **Separação de responsabilidades** - Camadas de domínio concluídas; MVC (Controller/View) pendente nas fases 6-7
+2. **Namespaces** - Concluído com PSR-4
+3. **Composer** - Concluído com autoload PSR-4 e autoload otimizado
+4. **Organização** - Concluído para `app/`; `client/` e `server/` ainda na estrutura legada
+5. **Nomenclatura** - Concluído no código novo (PascalCase para classes, `final`/`readonly` quando aplicável)
+6. **Reutilização** - Concluído com services, helpers, repositories e value objects
 
 ## 2. Novas Features PHP 8.5 a Utilizar
 
@@ -213,18 +213,20 @@ final readonly class AuthorizeController extends Controller
 - [x] **4.7** Utilizar Enums em vez de strings mágicas
 
 ### Fase 5: Models, ValueObjects e Repositories
-- [ ] **5.1** Criar ValueObjects imutáveis com `readonly` em `app/ValueObjects/`
-- [ ] **5.2** Criar Models simples
+- [x] **5.1** Criar ValueObjects imutáveis com `readonly` em `app/ValueObjects/`
+- [x] **5.2** Criar Models simples
   - `app/Models/Client.php`
   - `app/Models/User.php`
   - `app/Models/AuthorizationCode.php`
   - `app/Models/AccessToken.php`
-- [ ] **5.3** Criar Repositories para abstrair acesso a dados
+- [x] **5.3** Criar Repositories para abstrair acesso a dados
   - `app/Repositories/ClientRepository.php`
   - `app/Repositories/UserRepository.php`
   - `app/Repositories/TokenRepository.php`
   - `app/Repositories/AuthCodeRepository.php`
-- [ ] **5.4** Utilizar property hooks caso algum modelo precise de computação
+- [x] **5.4** Utilizar property hooks caso algum modelo precise de computação
+
+> **Status atual:** fases 1-5 concluídas e validadas. Próxima etapa: **Fase 6 - Controllers**. As fases 6-10 permanecem pendentes até que controllers, views, rotas e migração final sejam implementados.
 
 ### Fase 6: Controllers
 - [ ] **6.1** `app/Controllers/Auth/AuthorizeController.php` - Endpoint authorize (usar atributos #[Route])
@@ -261,29 +263,31 @@ final readonly class AuthorizeController extends Controller
 - [ ] **10.2** Verificar compatibilidade de URLs
 - [ ] **10.3** Migrar storage de `session/oauth2_storage.json` para `storage/`
 - [ ] **10.4** Atualizar README.md
-- [ ] **10.5** Verificar com `php -l` em todos os arquivos
+- [x] **10.5** Verificar com `php -l` em todos os arquivos de `app/` e `bootstrap/`
 - [ ] **10.6** Checar por possíveis deprecações PHP 8.5
-- [ ] **10.7** Rodar `composer dump-autoload -o`
+- [x] **10.7** Rodar `composer dump-autoload -o`
 
 ## 7. Checklist de Validação
 
-- [ ] `composer dump-autoload` funciona sem erros
-- [ ] Todos os arquivos possuem `declare(strict_types=1);`
-- [ ] Enums utilizados ao invés de strings mágicas onde apropriado
-- [ ] Value Objects imutáveis com `readonly` para dados sensíveis
+> Os itens de fluxo abaixo foram validados na camada de serviços via scripts temporários (`verify_phase4.php` e `verify_saml.php`). A exposição HTTP depende das fases 6-8.
+
+- [x] `composer dump-autoload -o` funciona sem erros (46 classes)
+- [x] Todos os arquivos de `app/` e `bootstrap/` possuem `declare(strict_types=1);`
+- [x] Enums utilizados ao invés de strings mágicas onde apropriado
+- [x] Value Objects imutáveis com `readonly` para dados sensíveis
 - [x] Suporte a atributos para rotas implementado
-- [ ] Todos os endpoints OAuth2 funcionam
-- [ ] Fluxo Authorization Code funciona
-- [ ] Fluxo PKCE funciona
-- [ ] MFA/TOTP funciona
-- [ ] Device Flow funciona
-- [ ] Token Exchange funciona
-- [ ] SAML2 Bearer funciona
-- [ ] Token Introspection funciona
-- [ ] Token Revocation funciona
-- [ ] Cliente ainda consegue se comunicar
-- [ ] Storage persiste corretamente
-- [ ] Sem warnings/erros PHP
+- [ ] Todos os endpoints OAuth2 funcionam via HTTP (depende das fases 6-8)
+- [x] Fluxo Authorization Code funciona (serviços)
+- [x] Fluxo PKCE funciona (serviços)
+- [x] MFA/TOTP funciona (serviços)
+- [x] Device Flow funciona (serviços)
+- [x] Token Exchange funciona (serviços)
+- [x] SAML2 Bearer funciona (serviços)
+- [x] Token Introspection funciona (serviços)
+- [x] Token Revocation funciona (serviços)
+- [ ] Cliente ainda consegue se comunicar (validação ponta a ponta pendente)
+- [x] Storage persiste corretamente
+- [x] Sem warnings/erros PHP nos arquivos novos (`php -l` + scripts)
 - [ ] PHPStan/Psalm configurado para PHP 8.5 (futuro)
 
 ## 8. Riscos e Mitigações

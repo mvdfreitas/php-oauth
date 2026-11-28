@@ -6,7 +6,7 @@ namespace App\Services\Token;
 
 use App\Config\OAuth;
 use App\Contracts\JwtServiceInterface;
-use App\Contracts\StorageInterface;
+use App\Contracts\TokenRepositoryInterface;
 use App\Contracts\TokenServiceInterface;
 use App\Enums\TokenType;
 use InvalidArgumentException;
@@ -17,7 +17,7 @@ use function App\Helpers\randomToken;
 final readonly class TokenService implements TokenServiceInterface
 {
     public function __construct(
-        private StorageInterface $storage,
+        private TokenRepositoryInterface $tokens,
         private OAuth $oauth,
         private JwtServiceInterface $jwt,
     ) {
@@ -36,17 +36,18 @@ final readonly class TokenService implements TokenServiceInterface
             throw new InvalidArgumentException('TTL do token deve ser positivo.');
         }
 
-        $storage = $this->storage->load();
         $now = time();
         $accessToken = randomToken(32);
 
-        $storage['access_tokens'][$accessToken] = array_merge([
+        $this->tokens->deleteExpired(TokenType::ACCESS_TOKEN->value);
+        $this->tokens->deleteExpired(TokenType::REFRESH_TOKEN->value);
+        $this->tokens->save($accessToken, TokenType::ACCESS_TOKEN->value, array_merge([
             'client_id' => $clientId,
             'username' => $username,
             'scope' => $scope,
             'created_at' => $now,
             'expires_at' => $now + $ttl,
-        ], $metadata);
+        ], $metadata));
 
         $response = [
             'access_token' => $accessToken,
@@ -57,17 +58,15 @@ final readonly class TokenService implements TokenServiceInterface
 
         if ($withRefreshToken) {
             $refreshToken = randomToken(32);
-            $storage['refresh_tokens'][$refreshToken] = [
+            $this->tokens->save($refreshToken, TokenType::REFRESH_TOKEN->value, [
                 'client_id' => $clientId,
                 'username' => $username,
                 'scope' => $scope,
                 'created_at' => $now,
                 'expires_at' => $now + $this->oauth->refreshTokenTtl,
-            ];
+            ]);
             $response['refresh_token'] = $refreshToken;
         }
-
-        $this->storage->save($storage);
 
         if (in_array('openid', parseScopes($scope), true)) {
             $response['id_token'] = $this->jwt->idToken($username, $clientId, $nonce);
@@ -78,7 +77,6 @@ final readonly class TokenService implements TokenServiceInterface
 
     public function find(string $token, ?string $typeHint = null): ?array
     {
-        $storage = $this->storage->load();
         $hint = $this->hintType($typeHint);
 
         $buckets = $hint === TokenType::REFRESH_TOKEN || $hint === TokenType::URN_REFRESH_TOKEN
@@ -86,9 +84,9 @@ final readonly class TokenService implements TokenServiceInterface
             : [TokenType::ACCESS_TOKEN, TokenType::REFRESH_TOKEN];
 
         foreach ($buckets as $type) {
-            $data = $storage[$this->bucket($type)][$token] ?? null;
+            $data = $this->tokens->find($token, $type->value);
 
-            if (!is_array($data)) {
+            if ($data === null) {
                 continue;
             }
 
@@ -102,9 +100,26 @@ final readonly class TokenService implements TokenServiceInterface
         return null;
     }
 
+    /** @return array<string, mixed>|null */
+    public function consumeRefreshToken(string $token, ?string $clientId = null): ?array
+    {
+        $data = $this->tokens->find($token, TokenType::REFRESH_TOKEN->value);
+
+        if ($data === null) {
+            return null;
+        }
+
+        if ($clientId !== null && ($data['client_id'] ?? null) !== $clientId) {
+            return null;
+        }
+
+        $this->tokens->delete($token, TokenType::REFRESH_TOKEN->value);
+
+        return $data;
+    }
+
     public function revoke(string $token, ?string $typeHint = null, ?string $clientId = null): bool
     {
-        $storage = $this->storage->load();
         $hint = $this->hintType($typeHint);
 
         $types = $hint === TokenType::REFRESH_TOKEN || $hint === TokenType::URN_REFRESH_TOKEN
@@ -114,32 +129,28 @@ final readonly class TokenService implements TokenServiceInterface
         $revoked = false;
 
         foreach ($types as $type) {
-            $bucket = $this->bucket($type);
-            $data = $storage[$bucket][$token] ?? null;
+            $data = $this->tokens->find($token, $type->value);
 
-            if (!is_array($data) || ($clientId !== null && ($data['client_id'] ?? null) !== $clientId)) {
+            if ($data === null || ($clientId !== null && ($data['client_id'] ?? null) !== $clientId)) {
                 continue;
             }
 
-            unset($storage[$bucket][$token]);
+            $this->tokens->delete($token, $type->value);
             $revoked = true;
 
             if ($type === TokenType::REFRESH_TOKEN) {
-                $this->revokeRelatedAccessTokens($storage, $clientId, $data['username'] ?? null);
+                $this->revokeRelatedAccessTokens($clientId, $data['username'] ?? null);
             }
         }
-
-        $this->storage->save($storage);
 
         return $revoked;
     }
 
-    /** @param array<string, mixed> $storage */
-    private function revokeRelatedAccessTokens(array &$storage, ?string $clientId, mixed $username): void
+    private function revokeRelatedAccessTokens(?string $clientId, mixed $username): void
     {
-        foreach ($storage['access_tokens'] ?? [] as $accessToken => $data) {
+        foreach ($this->tokens->all(TokenType::ACCESS_TOKEN->value) as $accessToken => $data) {
             if (($data['client_id'] ?? null) === $clientId && ($data['username'] ?? null) === $username) {
-                unset($storage['access_tokens'][$accessToken]);
+                $this->tokens->delete($accessToken, TokenType::ACCESS_TOKEN->value);
             }
         }
     }
@@ -155,13 +166,5 @@ final readonly class TokenService implements TokenServiceInterface
         } catch (InvalidArgumentException) {
             return null;
         }
-    }
-
-    private function bucket(TokenType $type): string
-    {
-        return match ($type) {
-            TokenType::REFRESH_TOKEN, TokenType::URN_REFRESH_TOKEN => 'refresh_tokens',
-            default => 'access_tokens',
-        };
     }
 }

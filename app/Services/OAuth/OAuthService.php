@@ -5,32 +5,34 @@ declare(strict_types=1);
 namespace App\Services\OAuth;
 
 use App\Config\App;
-use App\Config\Clients;
 use App\Config\OAuth;
-use App\Config\Users;
+use App\Contracts\AuthorizationCodeRepositoryInterface;
+use App\Contracts\ClientRepositoryInterface;
 use App\Contracts\JwtServiceInterface;
 use App\Contracts\OAuthServiceInterface;
 use App\Contracts\SamlServiceInterface;
 use App\Contracts\StorageInterface;
 use App\Contracts\TokenServiceInterface;
+use App\Contracts\UserRepositoryInterface;
 use App\Enums\GrantType;
 use App\Enums\ResponseType;
 use App\Enums\TokenType;
+use App\ValueObjects\ClientCredentials;
+use App\ValueObjects\ScopeSet;
 use InvalidArgumentException;
 
 use function App\Helpers\filterUserDataByClaims;
-use function App\Helpers\isScopeSubset;
 use function App\Helpers\parseScopes;
 use function App\Helpers\randomToken;
 use function App\Helpers\userCode;
-use function App\Helpers\validateScopes;
 use function App\Helpers\verifyPkce;
 
 final class OAuthService implements OAuthServiceInterface
 {
     public function __construct(
-        private readonly Clients $clients,
-        private readonly Users $users,
+        private readonly ClientRepositoryInterface $clients,
+        private readonly UserRepositoryInterface $users,
+        private readonly AuthorizationCodeRepositoryInterface $authCodes,
         private readonly OAuth $oauth,
         private readonly App $app,
         private readonly StorageInterface $storage,
@@ -44,23 +46,18 @@ final class OAuthService implements OAuthServiceInterface
     {
         $client = $this->resolveClient($parameters, $grantType);
         $clientId = $client['client_id'];
-        $storage = $this->storage->load();
 
-        try {
-            $outcome = match ($grantType) {
-                GrantType::AUTHORIZATION_CODE => $this->authorizationCode($clientId, $parameters, $storage),
-                GrantType::REFRESH_TOKEN => $this->refreshToken($clientId, $parameters, $storage),
-                GrantType::PASSWORD => $this->password($parameters),
-                GrantType::CLIENT_CREDENTIALS => $this->clientCredentials($clientId, $parameters),
-                GrantType::JWT_BEARER => $this->jwtBearer($parameters),
-                GrantType::SAML2_BEARER => $this->samlBearer($clientId, $parameters),
-                GrantType::DEVICE_CODE, GrantType::DEVICE_CODE_ALIAS => $this->deviceCode($clientId, $parameters, $storage),
-                GrantType::TOKEN_EXCHANGE => $this->tokenExchange($clientId, $parameters),
-                GrantType::IMPLICIT, GrantType::TOKEN_EXCHANGE_OPAQUE => throw OAuthException::unsupportedGrantType(),
-            };
-        } finally {
-            $this->storage->save($storage);
-        }
+        $outcome = match ($grantType) {
+            GrantType::AUTHORIZATION_CODE => $this->authorizationCode($clientId, $parameters),
+            GrantType::REFRESH_TOKEN => $this->refreshToken($clientId, $parameters),
+            GrantType::PASSWORD => $this->password($parameters),
+            GrantType::CLIENT_CREDENTIALS => $this->clientCredentials($clientId, $parameters),
+            GrantType::JWT_BEARER => $this->jwtBearer($parameters),
+            GrantType::SAML2_BEARER => $this->samlBearer($clientId, $parameters),
+            GrantType::DEVICE_CODE, GrantType::DEVICE_CODE_ALIAS => $this->deviceCode($clientId, $parameters),
+            GrantType::TOKEN_EXCHANGE => $this->tokenExchange($clientId, $parameters),
+            GrantType::IMPLICIT, GrantType::TOKEN_EXCHANGE_OPAQUE => throw OAuthException::unsupportedGrantType(),
+        };
 
         $response = $this->tokens->issue(
             $clientId,
@@ -119,10 +116,16 @@ final class OAuthService implements OAuthServiceInterface
      */
     public function resolveClient(array $parameters, ?GrantType $grantType = null): array
     {
-        $clientId = $this->stringParam($parameters, 'client_id');
-        $secret = $this->stringParam($parameters, 'client_secret');
-        $assertionType = $this->stringParam($parameters, 'client_assertion_type');
-        $assertion = $this->stringParam($parameters, 'client_assertion');
+        try {
+            $credentials = ClientCredentials::fromArray($parameters);
+        } catch (InvalidArgumentException $exception) {
+            throw OAuthException::invalidRequest($exception->getMessage());
+        }
+
+        $clientId = $credentials->clientId;
+        $secret = $credentials->secret;
+        $assertionType = $credentials->assertionType;
+        $assertion = $credentials->assertion;
 
         if ($assertion !== null) {
             return match ($assertionType) {
@@ -167,13 +170,12 @@ final class OAuthService implements OAuthServiceInterface
         $scope = $this->scope($authParams);
         $state = $this->stringParam($authParams, 'state');
         $nonce = $this->stringParam($authParams, 'nonce');
-        $storage = $this->storage->load();
         $query = [];
         $fragment = [];
 
         if ($responseType->includesCode()) {
             $code = randomToken(16);
-            $storage['auth_codes'][$code] = [
+            $this->authCodes->save($code, [
                 'client_id' => $clientId,
                 'username' => $username,
                 'scope' => $scope,
@@ -184,7 +186,7 @@ final class OAuthService implements OAuthServiceInterface
                 'code_challenge_method' => $this->stringParam($authParams, 'code_challenge_method'),
                 'created_at' => time(),
                 'expires_at' => time() + $this->oauth->authorizationCodeTtl,
-            ];
+            ]);
             $query['code'] = $code;
         }
 
@@ -216,8 +218,6 @@ final class OAuthService implements OAuthServiceInterface
             }
         }
 
-        $this->storage->save($storage);
-
         if (!$responseType->includesCode()) {
             return $this->redirectUrl($redirectUri, [], $fragment);
         }
@@ -241,7 +241,9 @@ final class OAuthService implements OAuthServiceInterface
             throw OAuthException::invalidClient('Client ID inválido', 400);
         }
 
-        if (!validateScopes(parseScopes($scope), array_keys($this->oauth->scopes))) {
+        $allowedScopes = new ScopeSet(array_keys($this->oauth->scopes));
+
+        if (!ScopeSet::fromString($scope)->isSubsetOf($allowedScopes)) {
             throw OAuthException::invalidScope('Scope inválido');
         }
 
@@ -387,9 +389,11 @@ final class OAuthService implements OAuthServiceInterface
             throw OAuthException::invalidClient('Client SAML assertion: issuer não confiável ou assertion inválida');
         }
 
+        $trust = $this->clients->find($found)['saml_trust'] ?? [];
+
         $result = $this->saml->validateAssertion(
             $assertion,
-            $this->clients->samlTrust($found),
+            is_array($trust) ? $trust : [],
             $this->app->endpoint('token'),
             $found,
         );
@@ -405,23 +409,19 @@ final class OAuthService implements OAuthServiceInterface
         return ['client_id' => $found, 'authenticated' => true];
     }
 
-    /**
-     * @param array<string, mixed> $parameters
-     * @param array<string, mixed> $storage
-     * @return array<string, mixed>
-     */
-    private function authorizationCode(string $clientId, array $parameters, array &$storage): array
+    /** @param array<string, mixed> $parameters @return array<string, mixed> */
+    private function authorizationCode(string $clientId, array $parameters): array
     {
         $code = $this->stringParam($parameters, 'code')
             ?? throw OAuthException::invalidGrant('Authorization code ausente');
-        $authCode = $storage['auth_codes'][$code] ?? null;
+        $authCode = $this->authCodes->find($code);
 
-        if (!is_array($authCode)) {
+        if ($authCode === null) {
             throw OAuthException::invalidGrant('Authorization code inválido');
         }
 
         if (time() > (int) ($authCode['expires_at'] ?? 0)) {
-            unset($storage['auth_codes'][$code]);
+            $this->authCodes->consume($code);
             throw OAuthException::invalidGrant('Authorization code expirado');
         }
 
@@ -440,7 +440,7 @@ final class OAuthService implements OAuthServiceInterface
             throw OAuthException::invalidGrant('Falha na verificação PKCE');
         }
 
-        unset($storage['auth_codes'][$code]);
+        $this->authCodes->consume($code);
 
         return $this->outcome(
             (string) ($authCode['username'] ?? ''),
@@ -449,31 +449,16 @@ final class OAuthService implements OAuthServiceInterface
         );
     }
 
-    /**
-     * @param array<string, mixed> $parameters
-     * @param array<string, mixed> $storage
-     * @return array<string, mixed>
-     */
-    private function refreshToken(string $clientId, array $parameters, array &$storage): array
+    /** @param array<string, mixed> $parameters @return array<string, mixed> */
+    private function refreshToken(string $clientId, array $parameters): array
     {
         $refreshToken = $this->stringParam($parameters, 'refresh_token')
             ?? throw OAuthException::invalidGrant('Refresh token ausente');
-        $stored = $storage['refresh_tokens'][$refreshToken] ?? null;
+        $stored = $this->tokens->consumeRefreshToken($refreshToken, $clientId);
 
-        if (!is_array($stored)) {
+        if ($stored === null) {
             throw OAuthException::invalidGrant('Refresh token inválido');
         }
-
-        if (($stored['client_id'] ?? null) !== $clientId) {
-            throw OAuthException::invalidGrant('Refresh token não pertence a este cliente');
-        }
-
-        if (time() > (int) ($stored['expires_at'] ?? 0)) {
-            unset($storage['refresh_tokens'][$refreshToken]);
-            throw OAuthException::invalidGrant('Refresh token expirado');
-        }
-
-        unset($storage['refresh_tokens'][$refreshToken]);
 
         return $this->outcome((string) ($stored['username'] ?? ''), (string) ($stored['scope'] ?? ''));
     }
@@ -537,7 +522,8 @@ final class OAuthService implements OAuthServiceInterface
     {
         $assertion = $this->stringParam($parameters, 'assertion')
             ?? throw OAuthException::invalidRequest('assertion ausente');
-        $trust = $this->clients->samlTrust($clientId);
+        $trust = $this->clients->find($clientId)['saml_trust'] ?? [];
+        $trust = is_array($trust) ? $trust : [];
 
         if ($trust === []) {
             throw OAuthException::invalidGrant('Cliente não configurado para SAML2 Bearer');
@@ -562,56 +548,58 @@ final class OAuthService implements OAuthServiceInterface
         return $this->outcome($subject, $this->scope($parameters));
     }
 
-    /**
-     * @param array<string, mixed> $parameters
-     * @param array<string, mixed> $storage
-     * @return array<string, mixed>
-     */
-    private function deviceCode(string $clientId, array $parameters, array &$storage): array
+    /** @param array<string, mixed> $parameters @return array<string, mixed> */
+    private function deviceCode(string $clientId, array $parameters): array
     {
         $deviceCode = $this->stringParam($parameters, 'device_code')
             ?? throw OAuthException::invalidRequest('device_code ausente');
-        $device = $storage['device_codes'][$deviceCode] ?? null;
+        $storage = $this->storage->load();
 
-        if (!is_array($device)) {
-            throw OAuthException::invalidGrant('device_code inválido');
-        }
+        try {
+            $device = $storage['device_codes'][$deviceCode] ?? null;
 
-        if (($device['client_id'] ?? null) !== $clientId) {
-            throw OAuthException::invalidGrant('device_code não pertence a este cliente');
-        }
+            if (!is_array($device)) {
+                throw OAuthException::invalidGrant('device_code inválido');
+            }
 
-        if (time() > (int) ($device['expires_at'] ?? 0)) {
-            unset($storage['device_codes'][$deviceCode]);
-            throw OAuthException::expiredToken('device_code expirado');
-        }
+            if (($device['client_id'] ?? null) !== $clientId) {
+                throw OAuthException::invalidGrant('device_code não pertence a este cliente');
+            }
 
-        $now = time();
-        $lastPoll = (int) ($device['last_poll'] ?? 0);
-        $interval = max(1, (int) ($device['interval'] ?? $this->oauth->devicePollingInterval));
+            if (time() > (int) ($device['expires_at'] ?? 0)) {
+                unset($storage['device_codes'][$deviceCode]);
+                throw OAuthException::expiredToken('device_code expirado');
+            }
 
-        if ($lastPoll > 0 && $now - $lastPoll < $interval) {
+            $now = time();
+            $lastPoll = (int) ($device['last_poll'] ?? 0);
+            $interval = max(1, (int) ($device['interval'] ?? $this->oauth->devicePollingInterval));
+
+            if ($lastPoll > 0 && $now - $lastPoll < $interval) {
+                $storage['device_codes'][$deviceCode]['last_poll'] = $now;
+                throw OAuthException::slowDown('Polling muito rápido');
+            }
+
             $storage['device_codes'][$deviceCode]['last_poll'] = $now;
-            throw OAuthException::slowDown('Polling muito rápido');
-        }
 
-        $storage['device_codes'][$deviceCode]['last_poll'] = $now;
+            if (($device['status'] ?? 'pending') === 'denied') {
+                unset($storage['device_codes'][$deviceCode]);
+                throw OAuthException::accessDenied('Usuário negou a autorização');
+            }
 
-        if (($device['status'] ?? 'pending') === 'denied') {
+            if (($device['status'] ?? 'pending') !== 'approved') {
+                throw OAuthException::authorizationPending('Autorização ainda pendente');
+            }
+
             unset($storage['device_codes'][$deviceCode]);
-            throw OAuthException::accessDenied('Usuário negou a autorização');
+
+            return $this->outcome(
+                (string) ($device['username'] ?? ''),
+                (string) ($device['scope'] ?? ''),
+            );
+        } finally {
+            $this->storage->save($storage);
         }
-
-        if (($device['status'] ?? 'pending') !== 'approved') {
-            throw OAuthException::authorizationPending('Autorização ainda pendente');
-        }
-
-        unset($storage['device_codes'][$deviceCode]);
-
-        return $this->outcome(
-            (string) ($device['username'] ?? ''),
-            (string) ($device['scope'] ?? ''),
-        );
     }
 
     /** @param array<string, mixed> $parameters @return array<string, mixed> */
@@ -651,7 +639,7 @@ final class OAuthService implements OAuthServiceInterface
         $subjectScope = (string) ($subject['data']['scope'] ?? '');
         $scope = $this->stringParam($parameters, 'scope') ?: $subjectScope;
 
-        if (!isScopeSubset(parseScopes($scope), parseScopes($subjectScope))) {
+        if (!ScopeSet::fromString($scope)->isSubsetOf(ScopeSet::fromString($subjectScope))) {
             throw OAuthException::invalidScope('scope solicitado excede o escopo do subject_token');
         }
 

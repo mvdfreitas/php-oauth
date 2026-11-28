@@ -12,6 +12,9 @@ interface TokenRepositoryInterface
     /** @return array<string, mixed>|null */
     public function find(string $token, string $type): ?array;
 
+    /** @return array<string, array<string, mixed>> */
+    public function all(string $type): array;
+
     public function delete(string $token, string $type): bool;
 
     public function deleteExpired(string $type): int;

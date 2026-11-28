@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Services\Jwt;
 
 use App\Config\App;
-use App\Config\Clients;
 use App\Config\OAuth;
+use App\Contracts\ClientRepositoryInterface;
 use App\Contracts\JwtServiceInterface;
 use App\Enums\ErrorCode;
 use InvalidArgumentException;
@@ -18,7 +18,7 @@ use function App\Helpers\base64UrlEncode;
 final readonly class JwtService implements JwtServiceInterface
 {
     public function __construct(
-        private Clients $clients,
+        private ClientRepositoryInterface $clients,
         private OAuth $oauth,
         private App $app,
     ) {
