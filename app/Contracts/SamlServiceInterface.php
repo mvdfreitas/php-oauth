@@ -9,6 +9,8 @@ interface SamlServiceInterface
     /** @return array<string, mixed> */
     public function parse(string $xml): array;
 
+    public function issuer(string $assertion): ?string;
+
     /**
      * @param array<string, mixed> $trustConfig
      * @return array<string, mixed>

@@ -204,13 +204,13 @@ final readonly class AuthorizeController extends Controller
 - [x] **3.5** Criar `app/Helpers/functions.php` - Helpers globais
 
 ### Fase 4: Services (Regras de Negócio)
-- [ ] **4.1** `app/Services/OAuth/OAuthService.php` - Lógica principal OAuth2 (usar `match` para grant types)
-- [ ] **4.2** `app/Services/Jwt/JwtService.php` - Gerenciamento JWT
-- [ ] **4.3** `app/Services/Totp/TotpService.php` - TOTP/MFA
-- [ ] **4.4** `app/Services/Storage/StorageService.php` - Gerenciamento de storage
-- [ ] **4.5** `app/Services/Saml/SamlService.php` - SAML 2.0
-- [ ] **4.6** `app/Services/Token/TokenService.php` - Geração e validação de tokens
-- [ ] **4.7** Utilizar Enums em vez de strings mágicas
+- [x] **4.1** `app/Services/OAuth/OAuthService.php` - Lógica principal OAuth2 (usar `match` para grant types)
+- [x] **4.2** `app/Services/Jwt/JwtService.php` - Gerenciamento JWT
+- [x] **4.3** `app/Services/Totp/TotpService.php` - TOTP/MFA
+- [x] **4.4** `app/Services/Storage/StorageService.php` - Gerenciamento de storage
+- [x] **4.5** `app/Services/Saml/SamlService.php` - SAML 2.0
+- [x] **4.6** `app/Services/Token/TokenService.php` - Geração e validação de tokens
+- [x] **4.7** Utilizar Enums em vez de strings mágicas
 
 ### Fase 5: Models, ValueObjects e Repositories
 - [ ] **5.1** Criar ValueObjects imutáveis com `readonly` em `app/ValueObjects/`

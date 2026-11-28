@@ -4,13 +4,26 @@ declare(strict_types=1);
 
 namespace App\Contracts;
 
+use App\Enums\TokenType;
+
 interface TokenServiceInterface
 {
-    /** @return array<string, mixed> */
-    public function issue(string $clientId, string $username, string $scope, int $ttl): array;
+    /**
+     * @param array<string, mixed> $metadata
+     * @return array<string, mixed>
+     */
+    public function issue(
+        string $clientId,
+        string $username,
+        string $scope,
+        int $ttl,
+        bool $withRefreshToken = true,
+        array $metadata = [],
+        ?string $nonce = null,
+    ): array;
 
-    /** @return array<string, mixed>|null */
+    /** @return array{type: TokenType, data: array<string, mixed>}|null */
     public function find(string $token, ?string $typeHint = null): ?array;
 
-    public function revoke(string $token, ?string $typeHint = null): bool;
+    public function revoke(string $token, ?string $typeHint = null, ?string $clientId = null): bool;
 }

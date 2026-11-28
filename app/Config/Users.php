@@ -70,4 +70,11 @@ final readonly class Users
     {
         return (bool) ($this->find($username)['mfa'] ?? false);
     }
+
+    public function verifyCredentials(string $username, string $password): bool
+    {
+        $expected = $this->passwordFor($username);
+
+        return $expected !== null && hash_equals($expected, $password);
+    }
 }
