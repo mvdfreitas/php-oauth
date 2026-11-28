@@ -81,6 +81,11 @@ function base32Decode(string $data): string
     return $bytes === [] ? '' : pack('C*', ...$bytes);
 }
 
+function escape(mixed $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
 function randomToken(int $bytes = 32): string
 {
     if ($bytes < 16) {

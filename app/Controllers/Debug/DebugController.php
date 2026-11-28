@@ -13,6 +13,7 @@ use App\Contracts\UserRepositoryInterface;
 use App\Core\Controller;
 use App\Core\Request;
 use App\Core\Response;
+use App\Core\View;
 
 final readonly class DebugController extends Controller
 {
@@ -23,6 +24,7 @@ final readonly class DebugController extends Controller
         private StorageInterface $storage,
         private ClientRepositoryInterface $clients,
         private UserRepositoryInterface $users,
+        private View $views,
     ) {
         parent::__construct($request);
     }
@@ -32,7 +34,7 @@ final readonly class DebugController extends Controller
     {
         $base = rtrim($this->app->baseUrl, '/');
 
-        return $this->json([
+        $data = [
             'php' => PHP_VERSION,
             'base_url' => $this->app->baseUrl,
             'endpoints' => [
@@ -40,6 +42,7 @@ final readonly class DebugController extends Controller
                 'token' => $base . '/token',
                 'userinfo' => $base . '/userinfo',
                 'device' => $base . '/device',
+                'device_verify' => $base . '/device/verify',
                 'revoke' => $base . '/revoke',
                 'introspect' => $base . '/introspect',
                 'discovery' => $base . '/.well-known/openid-configuration',
@@ -54,7 +57,16 @@ final readonly class DebugController extends Controller
                 'device_code' => $this->oauth->deviceCodeTtl,
             ],
             'scopes' => array_keys($this->oauth->scopes),
-        ]);
+        ];
+
+        if (str_contains(strtolower((string) $this->request->header('Accept', '')), 'application/json')) {
+            return $this->json($data);
+        }
+
+        return $this->html($this->views->render('debug/index', [
+            'title' => 'Debug OAuth2',
+            'data' => $data,
+        ]));
     }
 
     /** @return array<string, int> */

@@ -34,6 +34,7 @@ final readonly class WellKnownController extends Controller
             'token_endpoint' => $base . '/token',
             'userinfo_endpoint' => $base . '/userinfo',
             'device_authorization_endpoint' => $base . '/device',
+            'device_verification_uri' => $base . '/device/verify',
             'revocation_endpoint' => $base . '/revoke',
             'introspection_endpoint' => $base . '/introspect',
             'response_types_supported' => array_map(

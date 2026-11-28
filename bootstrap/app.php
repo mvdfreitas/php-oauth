@@ -27,6 +27,7 @@ use App\Controllers\Discovery\WellKnownController;
 use App\Core\Application;
 use App\Core\Container;
 use App\Core\Router;
+use App\Core\View;
 use App\Repositories\AuthCodeRepository;
 use App\Repositories\ClientRepository;
 use App\Repositories\TokenRepository;
@@ -96,6 +97,7 @@ $container->set(SamlServiceInterface::class, $saml);
 $container->set(TotpServiceInterface::class, $totp);
 $container->set(TokenServiceInterface::class, $tokens);
 $container->set(OAuthServiceInterface::class, $oauth);
+$container->set(View::class, new View(dirname(__DIR__) . '/app/Views'));
 
 $router = new Router($container);
 

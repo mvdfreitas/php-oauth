@@ -2,17 +2,18 @@
 
 ## 1. Análise do Projeto Atual
 
-### Estado Atual (após fases 1-5)
+### Estado Atual (após fases 1-7)
 - **Composer** - `composer.json` com PSR-4 `App\` → `app/` e autoload de `app/Helpers/functions.php`
-- **Namespaces** - Código novo em `app/` com `declare(strict_types=1);` em todos os 47 arquivos de `app/` e `bootstrap/`
+- **Namespaces** - Código novo em `app/` com `declare(strict_types=1);` em todos os 68 arquivos de `app/` e `bootstrap/`
 - **Arquitetura em camadas** - `Config`, `Contracts`, `Enums`, `Helpers`, `Services`, `Models`, `ValueObjects` e `Repositories` implementados
 - **Legado ainda procedural** - `server/oauth2_complete.php` e `server/oauth2_server.php` permanecem como referência/compatibilidade
 - **Controllers** - Implementados e registrados no bootstrap com injeção via `Container` (fase 6)
-- **Views e arquivos de rotas** - Ainda pendentes (fases 7-8)
+- **Views** - Sistema simples de templates implementado (fase 7)
+- **Arquivos de rotas** - Ainda pendentes (fase 8)
 - **Storage** - `StorageService` com escrita atômica; local atual ainda `session/oauth2_storage.json` (migração para `storage/` na fase 10)
 
 ### Pontos a refatorar
-1. **Separação de responsabilidades** - Camadas de domínio e controllers concluídos; Views pendentes na fase 7
+1. **Separação de responsabilidades** - Camadas de domínio, controllers e views concluídos; rotas/ponto de entrada pendentes na fase 8
 2. **Namespaces** - Concluído com PSR-4
 3. **Composer** - Concluído com autoload PSR-4 e autoload otimizado
 4. **Organização** - Concluído para `app/`; `client/` e `server/` ainda na estrutura legada
@@ -227,7 +228,7 @@ final readonly class AuthorizeController extends Controller
   - `app/Repositories/AuthCodeRepository.php`
 - [x] **5.4** Utilizar property hooks caso algum modelo precise de computação
 
-> **Status atual:** fases 1-6 concluídas e validadas. Próxima etapa: **Fase 7 - Views e Templates**. As fases 7-10 permanecem pendentes até que views, rotas e migração final sejam implementados.
+> **Status atual:** fases 1-7 concluídas e validadas. Próxima etapa: **Fase 8 - Rotas e Ponto de Entrada**. As fases 8-10 permanecem pendentes até que rotas, front controller e migração final sejam implementados.
 
 ### Fase 6: Controllers
 - [x] **6.1** `app/Controllers/Auth/AuthorizeController.php` - Endpoint authorize (usar atributos #[Route])
@@ -241,13 +242,15 @@ final readonly class AuthorizeController extends Controller
 - [x] **6.9** Tornar controllers `final` quando não forem herdados, usar constructor promotion
 
 ### Fase 7: Views e Templates
-- [ ] **7.1** Criar sistema de views simples
-- [ ] **7.2** Migrar HTML inline para templates
+- [x] **7.1** Criar sistema de views simples (`app/Core/View.php`, layout, partials e helper `escape()`)
+- [x] **7.2** Migrar HTML inline para templates
   - `app/Views/auth/login.php`
   - `app/Views/auth/consent.php`
   - `app/Views/auth/totp.php`
   - `app/Views/auth/totp-enroll.php`
+  - `app/Views/auth/device.php`
   - `app/Views/debug/index.php`
+- [x] **7.3** Integrar views nos controllers (authorize com login/MFA/consentimento, device verify e debug com negociação de conteúdo)
 
 ### Fase 8: Rotas e Ponto de Entrada
 - [ ] **8.1** Criar `routes/web.php` - Rotas web
@@ -270,14 +273,15 @@ final readonly class AuthorizeController extends Controller
 
 ## 7. Checklist de Validação
 
-> Os itens de fluxo abaixo foram validados na camada de serviços (`verify_phase4.php`, `verify_saml.php`) e, após a fase 6, também via despacho `Router`/`Application` (`verify_phase6.php`). A exposição pública via `public/index.php` depende da fase 8.
+> Os itens de fluxo abaixo foram validados na camada de serviços (`verify_phase4.php`, `verify_saml.php`) e, após as fases 6-7, também via despacho `Router`/`Application` (`verify_phase6.php`), incluindo renderização HTML, MFA/TOTP e consentimento. A exposição pública via `public/index.php` depende da fase 8.
 
-- [x] `composer dump-autoload -o` funciona sem erros (46 classes)
+- [x] `composer dump-autoload -o` funciona sem erros (59 classes)
 - [x] Todos os arquivos de `app/` e `bootstrap/` possuem `declare(strict_types=1);`
 - [x] Enums utilizados ao invés de strings mágicas onde apropriado
 - [x] Value Objects imutáveis com `readonly` para dados sensíveis
 - [x] Suporte a atributos para rotas implementado
 - [x] Todos os endpoints OAuth2 funcionam via despacho `Router`/`Application` (fase 6)
+- [x] Views HTML renderizam com escape e sem exposição de segredos (fase 7)
 - [x] Fluxo Authorization Code funciona (serviços)
 - [x] Fluxo PKCE funciona (serviços)
 - [x] MFA/TOTP funciona (serviços)
