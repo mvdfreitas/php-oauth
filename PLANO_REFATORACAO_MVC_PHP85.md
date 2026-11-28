@@ -7,11 +7,12 @@
 - **Namespaces** - Código novo em `app/` com `declare(strict_types=1);` em todos os 47 arquivos de `app/` e `bootstrap/`
 - **Arquitetura em camadas** - `Config`, `Contracts`, `Enums`, `Helpers`, `Services`, `Models`, `ValueObjects` e `Repositories` implementados
 - **Legado ainda procedural** - `server/oauth2_complete.php` e `server/oauth2_server.php` permanecem como referência/compatibilidade
-- **Controllers, views e rotas** - Ainda não migrados; pastas criadas, mas vazias (fases 6-8)
+- **Controllers** - Implementados e registrados no bootstrap com injeção via `Container` (fase 6)
+- **Views e arquivos de rotas** - Ainda pendentes (fases 7-8)
 - **Storage** - `StorageService` com escrita atômica; local atual ainda `session/oauth2_storage.json` (migração para `storage/` na fase 10)
 
 ### Pontos a refatorar
-1. **Separação de responsabilidades** - Camadas de domínio concluídas; MVC (Controller/View) pendente nas fases 6-7
+1. **Separação de responsabilidades** - Camadas de domínio e controllers concluídos; Views pendentes na fase 7
 2. **Namespaces** - Concluído com PSR-4
 3. **Composer** - Concluído com autoload PSR-4 e autoload otimizado
 4. **Organização** - Concluído para `app/`; `client/` e `server/` ainda na estrutura legada
@@ -226,18 +227,18 @@ final readonly class AuthorizeController extends Controller
   - `app/Repositories/AuthCodeRepository.php`
 - [x] **5.4** Utilizar property hooks caso algum modelo precise de computação
 
-> **Status atual:** fases 1-5 concluídas e validadas. Próxima etapa: **Fase 6 - Controllers**. As fases 6-10 permanecem pendentes até que controllers, views, rotas e migração final sejam implementados.
+> **Status atual:** fases 1-6 concluídas e validadas. Próxima etapa: **Fase 7 - Views e Templates**. As fases 7-10 permanecem pendentes até que views, rotas e migração final sejam implementados.
 
 ### Fase 6: Controllers
-- [ ] **6.1** `app/Controllers/Auth/AuthorizeController.php` - Endpoint authorize (usar atributos #[Route])
-- [ ] **6.2** `app/Controllers/Auth/TokenController.php` - Endpoint token
-- [ ] **6.3** `app/Controllers/Auth/UserInfoController.php` - Endpoint userinfo
-- [ ] **6.4** `app/Controllers/Auth/DeviceController.php` - Device Flow
-- [ ] **6.5** `app/Controllers/Auth/RevokeController.php` - Token revocation
-- [ ] **6.6** `app/Controllers/Auth/IntrospectController.php` - Token introspection
-- [ ] **6.7** `app/Controllers/Discovery/WellKnownController.php` - .well-known/openid-configuration
-- [ ] **6.8** `app/Controllers/Debug/DebugController.php` - Página de debug
-- [ ] **6.9** Tornar controllers `final` quando não forem herdados, usar constructor promotion
+- [x] **6.1** `app/Controllers/Auth/AuthorizeController.php` - Endpoint authorize (usar atributos #[Route])
+- [x] **6.2** `app/Controllers/Auth/TokenController.php` - Endpoint token
+- [x] **6.3** `app/Controllers/Auth/UserInfoController.php` - Endpoint userinfo
+- [x] **6.4** `app/Controllers/Auth/DeviceController.php` - Device Flow
+- [x] **6.5** `app/Controllers/Auth/RevokeController.php` - Token revocation
+- [x] **6.6** `app/Controllers/Auth/IntrospectController.php` - Token introspection
+- [x] **6.7** `app/Controllers/Discovery/WellKnownController.php` - .well-known/openid-configuration
+- [x] **6.8** `app/Controllers/Debug/DebugController.php` - Página de debug
+- [x] **6.9** Tornar controllers `final` quando não forem herdados, usar constructor promotion
 
 ### Fase 7: Views e Templates
 - [ ] **7.1** Criar sistema de views simples
@@ -269,14 +270,14 @@ final readonly class AuthorizeController extends Controller
 
 ## 7. Checklist de Validação
 
-> Os itens de fluxo abaixo foram validados na camada de serviços via scripts temporários (`verify_phase4.php` e `verify_saml.php`). A exposição HTTP depende das fases 6-8.
+> Os itens de fluxo abaixo foram validados na camada de serviços (`verify_phase4.php`, `verify_saml.php`) e, após a fase 6, também via despacho `Router`/`Application` (`verify_phase6.php`). A exposição pública via `public/index.php` depende da fase 8.
 
 - [x] `composer dump-autoload -o` funciona sem erros (46 classes)
 - [x] Todos os arquivos de `app/` e `bootstrap/` possuem `declare(strict_types=1);`
 - [x] Enums utilizados ao invés de strings mágicas onde apropriado
 - [x] Value Objects imutáveis com `readonly` para dados sensíveis
 - [x] Suporte a atributos para rotas implementado
-- [ ] Todos os endpoints OAuth2 funcionam via HTTP (depende das fases 6-8)
+- [x] Todos os endpoints OAuth2 funcionam via despacho `Router`/`Application` (fase 6)
 - [x] Fluxo Authorization Code funciona (serviços)
 - [x] Fluxo PKCE funciona (serviços)
 - [x] MFA/TOTP funciona (serviços)

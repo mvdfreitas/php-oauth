@@ -17,6 +17,10 @@ final class Router
 {
     private array $routes = [];
 
+    public function __construct(private readonly ?Container $container = null)
+    {
+    }
+
     public function register(string $method, string $path, callable $handler, array $middlewares = []): void
     {
         $this->routes[] = [
@@ -52,8 +56,8 @@ final class Router
 
             foreach ($attributes as $attribute) {
                 $route = $attribute->newInstance();
-                $handler = static fn(Request $request, mixed ...$parameters): mixed
-                    => (new $controllerClass($request))->{$method->getName()}(...$parameters);
+                $handler = fn(Request $request, mixed ...$parameters): mixed
+                    => $this->resolveController($controllerClass, $request)->{$method->getName()}(...$parameters);
 
                 $this->register($route->method, $route->path, $handler, $middlewares);
             }
@@ -118,6 +122,19 @@ final class Router
             $result === null => new Response(),
             default => Response::json($result),
         };
+    }
+
+    private function resolveController(string $controllerClass, Request $request): Controller
+    {
+        $controller = $this->container !== null
+            ? $this->container->make($controllerClass, ['request' => $request])
+            : new $controllerClass($request);
+
+        if (!$controller instanceof Controller) {
+            throw new InvalidArgumentException(sprintf('%s não é um Controller', $controllerClass));
+        }
+
+        return $controller;
     }
 
     private function middlewaresFrom(ReflectionClass|ReflectionMethod $target): array
