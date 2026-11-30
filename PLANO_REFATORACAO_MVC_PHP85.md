@@ -2,21 +2,22 @@
 
 ## 1. Análise do Projeto Atual
 
-### Estado Atual (após fases 1-8)
+### Estado Atual (após fases 1-9)
 - **Composer** - `composer.json` com PSR-4 `App\` → `app/` e autoload de `app/Helpers/functions.php`
-- **Namespaces** - Código novo com `declare(strict_types=1);` em todos os 75 arquivos de `app/`, `bootstrap/`, `routes/` e `public/`
-- **Arquitetura em camadas** - `Config`, `Contracts`, `Enums`, `Helpers`, `Services`, `Models`, `ValueObjects` e `Repositories` implementados
-- **Legado ainda procedural** - `server/oauth2_complete.php` e `server/oauth2_server.php` permanecem como referência/compatibilidade
+- **Namespaces** - Código novo com `declare(strict_types=1);` em todos os 103 arquivos de `app/`, `bootstrap/`, `routes/` e `public/`
+- **Arquitetura em camadas** - `Config`, `Contracts`, `Enums`, `Helpers`, `Services`, `Models`, `ValueObjects`, `Repositories` e `Client` implementados
+- **Legado ainda procedural** - `server/oauth2_complete.php` e `server/oauth2_server.php` permanecem como referência/compatibilidade; `client/` agora contém apenas shims
 - **Controllers** - Implementados e registrados no bootstrap com injeção via `Container` (fase 6)
 - **Views** - Sistema simples de templates implementado (fase 7)
-- **Rotas e ponto de entrada** - `routes/api.php`, `routes/web.php`, `public/index.php` e compatibilidade legada implementados (fase 8)
+- **Rotas e ponto de entrada** - `routes/api.php`, `routes/web.php`, `public/index.php` e compatibilidade legada implementados (fases 8 e 9)
+- **Cliente MVC** - `app/Client/`, `routes/client.php`, `bootstrap/client.php`, `public/client.php` e views em `app/Views/client/`, com compatibilidade via `client/*.php` (fase 9)
 - **Storage** - `StorageService` com escrita atômica; local atual ainda `session/oauth2_storage.json` (migração para `storage/` na fase 10)
 
 ### Pontos a refatorar
-1. **Separação de responsabilidades** - Camadas de domínio, controllers, views, rotas e front controller concluídos; cliente legado pendente na fase 9
+1. **Separação de responsabilidades** - Camadas de domínio, controllers, views, rotas e front controller concluídas; cliente migrado na fase 9 com shims de compatibilidade
 2. **Namespaces** - Concluído com PSR-4
 3. **Composer** - Concluído com autoload PSR-4 e autoload otimizado
-4. **Organização** - Concluído para `app/`; `client/` e `server/` ainda na estrutura legada
+4. **Organização** - Concluído para `app/` e `client/`; `server/` permanece na estrutura legada
 5. **Nomenclatura** - Concluído no código novo (PascalCase para classes, `final`/`readonly` quando aplicável)
 6. **Reutilização** - Concluído com services, helpers, repositories e value objects
 
@@ -228,7 +229,7 @@ final readonly class AuthorizeController extends Controller
   - `app/Repositories/AuthCodeRepository.php`
 - [x] **5.4** Utilizar property hooks caso algum modelo precise de computação
 
-> **Status atual:** fases 1-8 concluídas e validadas. Próxima etapa: **Fase 9 - Migração do Cliente**. As fases 9-10 permanecem pendentes até que o cliente legado e a migração final sejam implementados.
+> **Status atual:** fases 1-9 concluídas. Etapa atual: **Fase 10 - Testes e Ajustes**. Ainda pendentes: testes completos de todos os fluxos, migração de storage, atualização do README e configuração de análise estática.
 
 ### Fase 6: Controllers
 - [x] **6.1** `app/Controllers/Auth/AuthorizeController.php` - Endpoint authorize (usar atributos #[Route])
@@ -260,12 +261,15 @@ final readonly class AuthorizeController extends Controller
 - [x] **8.5** Extrair `DeviceVerifyController` para separar a tela web do endpoint OAuth2 de device authorization
 
 ### Fase 9: Migração do Cliente
-- [ ] **9.1** Reorganizar `client/` seguindo MVC também (opcional mas recomendado)
-- [ ] **9.2** Ou mover para `app/Client/` ou manter separado com nova estrutura
+- [x] **9.1** Reorganizar `client/` seguindo MVC também (opcional mas recomendado)
+- [x] **9.2** Mover a lógica para `app/Client/` mantendo `client/` como shims de compatibilidade
+- [x] **9.3** Criar bootstrap, rotas e front controller do cliente (`bootstrap/client.php`, `routes/client.php`, `public/client.php`)
+- [x] **9.4** Migrar services, controllers, sessão, comando CLI e views dos fluxos do cliente
+- [x] **9.5** Validar comunicação ponta a ponta com o servidor legado (`oauth2_complete.php?action=...`)
 
 ### Fase 10: Testes e Ajustes
-- [ ] **10.1** Testar todos os fluxos OAuth2
-- [ ] **10.2** Verificar compatibilidade de URLs
+- [ ] **10.1** Testar todos os fluxos OAuth2 (parcial: authorization code, callback simples, password, client credentials, JWT, device e endpoints JSON validados na fase 9)
+- [x] **10.2** Verificar compatibilidade de URLs (shims do cliente e entry points públicos validados)
 - [ ] **10.3** Migrar storage de `session/oauth2_storage.json` para `storage/`
 - [ ] **10.4** Atualizar README.md
 - [x] **10.5** Verificar com `php -l` em todos os arquivos de `app/`, `bootstrap/`, `routes/` e `public/`
@@ -274,10 +278,10 @@ final readonly class AuthorizeController extends Controller
 
 ## 7. Checklist de Validação
 
-> Os itens de fluxo abaixo foram validados na camada de serviços (`verify_phase4.php`, `verify_saml.php`), via despacho `Router`/`Application` (`verify_phase6.php`) e, após a fase 8, também pelos entry points públicos (`verify_phase8.php`), incluindo `public/index.php`, `public/oauth.php` e os shims legados.
+> Os itens de fluxo abaixo foram validados na camada de serviços (`verify_phase4.php`, `verify_saml.php`), via despacho `Router`/`Application` (`verify_phase6.php`), pelos entry points públicos da fase 8 (`verify_phase8.php`) e, após a fase 9, também pelo cliente MVC e seus shims legados (`client/oauth2_client.php`, `client/callback.php`, `client/device_cli.php`).
 
-- [x] `composer dump-autoload -o` funciona sem erros (60 classes)
-- [x] Todos os arquivos de `app/`, `bootstrap/`, `routes/` e `public/` possuem `declare(strict_types=1);`
+- [x] `composer dump-autoload -o` funciona sem erros
+- [x] Todos os 103 arquivos de `app/`, `bootstrap/`, `routes/` e `public/` possuem `declare(strict_types=1);`
 - [x] Enums utilizados ao invés de strings mágicas onde apropriado
 - [x] Value Objects imutáveis com `readonly` para dados sensíveis
 - [x] Suporte a atributos para rotas implementado
@@ -292,7 +296,10 @@ final readonly class AuthorizeController extends Controller
 - [x] SAML2 Bearer funciona (serviços)
 - [x] Token Introspection funciona (serviços)
 - [x] Token Revocation funciona (serviços)
-- [ ] Cliente legado `client/` ainda consegue se comunicar (validação ponta a ponta pendente na fase 9)
+- [x] Cliente legado `client/` se comunica com o servidor via shims MVC (validação ponta a ponta na fase 9)
+- [x] Cliente migrado para `app/Client/` com controllers, services, sessão, views e CLI (fase 9)
+- [x] URLs legadas do cliente preservadas por `client/*.php` e `public/client.php` (fase 9)
+- [x] Segredos do cliente mantidos no servidor do cliente, sem exposição ao navegador (fase 9)
 - [x] Storage persiste corretamente
 - [x] Sem warnings/erros PHP nos arquivos novos (`php -l` + scripts)
 - [ ] PHPStan/Psalm configurado para PHP 8.5 (futuro)
@@ -330,6 +337,9 @@ composer dump-autoload
 
 # 4. Iniciar servidor de desenvolvimento
 php -S localhost:8000 -t public
+
+# 5. Iniciar cliente MVC (fase 9)
+php -S localhost:8001 -t public public/client.php
 ```
 
 **Observação:** Este é um plano detalhado para execução em modo Build/Agent. Seguir fase por fase, testando após cada etapa para garantir que nenhum fluxo OAuth2 seja quebrado.
