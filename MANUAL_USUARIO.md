@@ -351,6 +351,14 @@ c:\php\php.exe -v
 
 Todos os comandos deste manual já usam esse executável.
 
+### Content-Security-Policy bloqueou `form-action`
+
+O cliente permite `form-action 'self'` mais a origem configurada em `OAUTH_SERVER_URL`. Se você usar outra porta ou host para o servidor OAuth2, defina a variável antes de iniciar o cliente e reinicie os servidores.
+
+```powershell
+$env:OAUTH_SERVER_URL = 'http://127.0.0.1:8100'
+```
+
 ### `State mismatch`
 
 O `state` retornado não conferiu com o valor guardado na sessão do cliente. Isso pode acontecer se:

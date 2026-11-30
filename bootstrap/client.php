@@ -32,7 +32,7 @@ $container->set(OAuthClientService::class, new OAuthClientService($config, $http
 $container->set(View::class, new View(dirname(__DIR__) . '/app/Views/client'));
 
 $router = new Router($container);
-$router->middleware(new SecurityHeadersMiddleware());
+$router->middleware(SecurityHeadersMiddleware::allowingFormAction($config->serverOrigin()));
 $router->middleware(new OAuthCacheControlMiddleware());
 
 $register = require dirname(__DIR__) . '/routes/client.php';

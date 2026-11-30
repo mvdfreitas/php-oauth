@@ -182,6 +182,10 @@ try {
     $clientHome = request('GET', 'http://127.0.0.1:8101/oauth2_client.php', null, $cookieJar);
     Reporter::ok($clientHome['status'] === 200 && str_contains($clientHome['body'], 'Cliente OAuth2 Completo'), 'cliente completo renderiza via shim');
     Reporter::ok(str_contains($clientHome['body'], 'Authorization Code Flow'), 'cliente completo lista o fluxo de authorization code');
+    Reporter::ok(
+        str_contains($clientHome['headers'], "form-action 'self' http://127.0.0.1:8100"),
+        'CSP do cliente permite form-action no servidor OAuth2',
+    );
 
     $simpleClient = request('GET', 'http://127.0.0.1:8101/callback.php');
     Reporter::ok($simpleClient['status'] === 200 && str_contains($simpleClient['body'], 'Cliente OAuth2 simples'), 'cliente simples renderiza via shim');

@@ -50,6 +50,21 @@ final readonly class ClientConfig
         return $this->endpoint('authorize') . '&' . http_build_query($parameters);
     }
 
+    public function serverOrigin(): string
+    {
+        $parts = parse_url($this->serverUrl);
+        $scheme = is_array($parts) ? ($parts['scheme'] ?? null) : null;
+        $host = is_array($parts) ? ($parts['host'] ?? null) : null;
+        $port = is_array($parts) ? ($parts['port'] ?? null) : null;
+
+        return sprintf(
+            '%s://%s%s',
+            is_string($scheme) && $scheme !== '' ? $scheme : 'http',
+            is_string($host) && $host !== '' ? $host : 'localhost',
+            is_int($port) ? ':' . $port : '',
+        );
+    }
+
     public function redirectUri(): string
     {
         return rtrim($this->clientUrl, '/') . '/oauth2_client.php';
