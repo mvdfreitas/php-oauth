@@ -52,17 +52,48 @@ $users = [
 
 // Armazena temporariamente authorization codes e tokens
 // Em produção, usar banco de dados persistente
-$storage = [];
-if (file_exists('C:\Projetos\php-oauth\session\oauth2_storage.json')) {
-    $storage = json_decode(file_get_contents('C:\Projetos\php-oauth\session\oauth2_storage.json'), true) ?? [];
+function getStoragePath() {
+    $configured = getenv('OAUTH_STORAGE_PATH');
+    if (is_string($configured) && $configured !== '') {
+        return $configured;
+    }
+    return __DIR__ . '/../storage/oauth2_storage.json';
 }
+
+function loadStorage() {
+    $path = getStoragePath();
+    $candidates = [
+        $path,
+        __DIR__ . '/../session/oauth2_storage.json',
+        sys_get_temp_dir() . '/oauth2_storage_' . getenv('USER') . '.json',
+    ];
+
+    foreach ($candidates as $candidate) {
+        if (!file_exists($candidate)) {
+            continue;
+        }
+
+        $data = json_decode(file_get_contents($candidate), true);
+
+        return is_array($data) ? $data : [];
+    }
+
+    return [];
+}
+
+$storage = loadStorage();
 
 // ============================================================================
 // FUNÇÕES UTILITÁRIAS
 // ============================================================================
 
 function saveStorage($data) {
-    file_put_contents('C:\Projetos\php-oauth\session\oauth2_storage.json', json_encode($data, JSON_PRETTY_PRINT));
+    $path = getStoragePath();
+    $directory = dirname($path);
+    if (!is_dir($directory)) {
+        mkdir($directory, 0700, true);
+    }
+    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
 }
 
 function generateCode() {

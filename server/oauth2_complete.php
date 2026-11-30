@@ -146,21 +146,36 @@ $scopes_definition = [
 // ============================================================================
 
 function getStoragePath() {
-    return sys_get_temp_dir() . '/oauth2_storage_' . getenv('USER') . '.json';
+    $configured = getenv('OAUTH_STORAGE_PATH');
+    if (is_string($configured) && $configured !== '') {
+        return $configured;
+    }
+    return __DIR__ . '/../storage/oauth2_storage.json';
 }
 
 function loadStorage() {
     $path = getStoragePath();
     if (file_exists($path)) {
         $data = json_decode(file_get_contents($path), true);
-        return $data ?: [];
+        return is_array($data) ? $data : [];
     }
+
+    $legacy = sys_get_temp_dir() . '/oauth2_storage_' . getenv('USER') . '.json';
+    if (file_exists($legacy)) {
+        $data = json_decode(file_get_contents($legacy), true);
+        return is_array($data) ? $data : [];
+    }
+
     return [];
 }
 
 function saveStorage($data) {
     $path = getStoragePath();
-    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT));
+    $directory = dirname($path);
+    if (!is_dir($directory)) {
+        mkdir($directory, 0700, true);
+    }
+    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
 }
 
 function generateCode() {

@@ -8,6 +8,7 @@ final readonly class App
 {
     public const BASE_URL = 'http://localhost:8000';
     public const ENDPOINT_SCRIPT = 'oauth2_complete.php';
+    public const STORAGE_FILE = 'oauth2_storage.json';
     public const TOTP_ISSUER = 'php-oauth';
 
     public function __construct(
@@ -20,9 +21,18 @@ final readonly class App
 
     public static function default(): self
     {
-        return new self(
-            storagePath: sys_get_temp_dir() . '/oauth2_storage_' . (string) getenv('USER') . '.json',
-        );
+        return new self(storagePath: self::storagePath());
+    }
+
+    public static function storagePath(): string
+    {
+        $configured = getenv('OAUTH_STORAGE_PATH');
+
+        if (is_string($configured) && $configured !== '') {
+            return $configured;
+        }
+
+        return dirname(__DIR__, 2) . '/storage/' . self::STORAGE_FILE;
     }
 
     public function endpoint(string $action): string

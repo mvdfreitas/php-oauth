@@ -2,16 +2,17 @@
 
 ## 1. Análise do Projeto Atual
 
-### Estado Atual (após fases 1-9)
+### Estado Atual (após fases 1-10)
 - **Composer** - `composer.json` com PSR-4 `App\` → `app/` e autoload de `app/Helpers/functions.php`
-- **Namespaces** - Código novo com `declare(strict_types=1);` em todos os 103 arquivos de `app/`, `bootstrap/`, `routes/` e `public/`
+- **Namespaces** - Código novo com `declare(strict_types=1);` em todos os arquivos PHP do projeto (exceto artefatos legados fora do escopo MVC, quando houver)
 - **Arquitetura em camadas** - `Config`, `Contracts`, `Enums`, `Helpers`, `Services`, `Models`, `ValueObjects`, `Repositories` e `Client` implementados
-- **Legado ainda procedural** - `server/oauth2_complete.php` e `server/oauth2_server.php` permanecem como referência/compatibilidade; `client/` agora contém apenas shims
+- **Legado compatível** - `server/oauth2_complete.php` e `server/oauth2_server.php` permanecem como referência; `public/oauth2_*.php` e `client/*.php` funcionam como shims para a aplicação MVC
 - **Controllers** - Implementados e registrados no bootstrap com injeção via `Container` (fase 6)
 - **Views** - Sistema simples de templates implementado (fase 7)
 - **Rotas e ponto de entrada** - `routes/api.php`, `routes/web.php`, `public/index.php` e compatibilidade legada implementados (fases 8 e 9)
 - **Cliente MVC** - `app/Client/`, `routes/client.php`, `bootstrap/client.php`, `public/client.php` e views em `app/Views/client/`, com compatibilidade via `client/*.php` (fase 9)
-- **Storage** - `StorageService` com escrita atômica; local atual ainda `session/oauth2_storage.json` (migração para `storage/` na fase 10)
+- **Storage** - `StorageService` com escrita atômica; storage padrão em `storage/oauth2_storage.json`, com suporte a `OAUTH_STORAGE_PATH` e migração/fallback do legado (fase 10)
+- **Verificação** - Suíte automatizada da fase 10 cobre fluxos OAuth2/OIDC, SAML assinado, storage e compatibilidade legada dos shims/endpoints
 
 ### Pontos a refatorar
 1. **Separação de responsabilidades** - Camadas de domínio, controllers, views, rotas e front controller concluídas; cliente migrado na fase 9 com shims de compatibilidade
@@ -229,7 +230,7 @@ final readonly class AuthorizeController extends Controller
   - `app/Repositories/AuthCodeRepository.php`
 - [x] **5.4** Utilizar property hooks caso algum modelo precise de computação
 
-> **Status atual:** fases 1-9 concluídas. Etapa atual: **Fase 10 - Testes e Ajustes**. Ainda pendentes: testes completos de todos os fluxos, migração de storage, atualização do README e configuração de análise estática.
+> **Status atual:** fases 1-10 concluídas. Próximo passo sugerido: configurar análise estática (PHPStan/Psalm nível alto) e ampliar cobertura automatizada em CI.
 
 ### Fase 6: Controllers
 - [x] **6.1** `app/Controllers/Auth/AuthorizeController.php` - Endpoint authorize (usar atributos #[Route])
@@ -268,12 +269,12 @@ final readonly class AuthorizeController extends Controller
 - [x] **9.5** Validar comunicação ponta a ponta com o servidor legado (`oauth2_complete.php?action=...`)
 
 ### Fase 10: Testes e Ajustes
-- [ ] **10.1** Testar todos os fluxos OAuth2 (parcial: authorization code, callback simples, password, client credentials, JWT, device e endpoints JSON validados na fase 9)
-- [x] **10.2** Verificar compatibilidade de URLs (shims do cliente e entry points públicos validados)
-- [ ] **10.3** Migrar storage de `session/oauth2_storage.json` para `storage/`
-- [ ] **10.4** Atualizar README.md
-- [x] **10.5** Verificar com `php -l` em todos os arquivos de `app/`, `bootstrap/`, `routes/` e `public/`
-- [ ] **10.6** Checar por possíveis deprecações PHP 8.5
+- [x] **10.1** Testar todos os fluxos OAuth2 (suíte `tests/verify_phase10.php` cobrindo discovery, authorization code/PKCE, userinfo, introspection, refresh, revogação, implicit, hybrid, MFA/TOTP, password, client credentials, JWT Bearer, device, token exchange e SAML2 Bearer)
+- [x] **10.2** Verificar compatibilidade de URLs (shims do cliente e entry points públicos validados; `tests/verify_legacy.php` cobre endpoints legados e cliente shim)
+- [x] **10.3** Migrar storage de `session/oauth2_storage.json` para `storage/` (`App::storagePath()` usa `storage/oauth2_storage.json`, suporta `OAUTH_STORAGE_PATH`, shims legados leem fallback e `scripts/migrate_storage.php` migra dados)
+- [x] **10.4** Atualizar README.md
+- [x] **10.5** Verificar com `php -l` em todos os arquivos PHP do projeto (incluindo `scripts/` e `tests/`)
+- [x] **10.6** Checar por possíveis deprecações PHP 8.5 (`tests/verify_phase10.php` e `tests/verify_legacy.php` convertem warnings/deprecações em falha; execução limpa no PHP 8.5.13)
 - [x] **10.7** Rodar `composer dump-autoload -o`
 
 ## 7. Checklist de Validação

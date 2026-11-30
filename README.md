@@ -1,333 +1,142 @@
-# Servidor OAuth2 Simples em PHP Puro
+# php-oauth
 
-Um servidor OAuth2 minimalista em PHP 7.3+ sem frameworks. Perfeito para testes e aprendizado.
+Servidor OAuth2/OpenID Connect em PHP 8.5, organizado em MVC leve, sem framework. O projeto mantém compatibilidade com os endpoints legados usados pelo cliente de testes.
 
-## 🚀 Como Usar
+## Requisitos
 
-### 1. Iniciar o Servidor OAuth2 (Porta 8000)
+- PHP 8.5+
+- Extensões comuns: `curl`, `openssl`, `mbstring`, `sockets`
+- Composer 2.x (opcional; existe fallback de autoload em `bootstrap/autoload.php`)
+
+No ambiente deste projeto, use `c:\php\php.exe` para executar com PHP 8.5.
+
+## Estrutura
+
+```text
+app/
+  Client/          # Cliente MVC (controllers, services, sessão, views)
+  Config/          # Configuração da aplicação, OAuth2, clientes e usuários
+  Controllers/     # Controllers do servidor OAuth2/OIDC
+  Core/            # Application, Router, Request, Response, View, Container
+  Repositories/    # Persistência baseada em storage JSON
+  Services/        # OAuth, JWT, SAML, TOTP, storage, tokens
+  Views/           # Views do servidor e do cliente
+bootstrap/         # Bootstrap do servidor e do cliente
+public/            # Front controllers e shims legados
+routes/            # Rotas do servidor e do cliente
+scripts/           # Scripts utilitários
+storage/           # Storage padrão do OAuth2
+tests/             # Verificações automatizadas sem dependências externas
+```
+
+## Como executar
+
+### Servidor
 
 ```bash
-# Servidor completo (4 grant types + OpenID Connect)
-php -S localhost:8000 server/oauth2_complete.php
-
-# Ou servidor simples (apenas Authorization Code)
-php -S localhost:8000 server/oauth2_server.php
+c:\php\php.exe -S localhost:8000 -t public
 ```
 
-### 2. Iniciar o Cliente de Teste (Porta 8001)
+### Cliente
 
 ```bash
-# Cliente completo (4 flows)
-php -S localhost:8001 client/oauth2_client.php
-
-# Ou cliente simples
-php -S localhost:8001 client/callback.php
+c:\php\php.exe -S localhost:8001 -t public public/client.php
 ```
 
-### 3. Testar o Fluxo
+URLs principais:
 
-#### Via Browser:
-- Acesse: http://localhost:8001/client/oauth2_client.php (cliente completo)
-- Ou: http://localhost:8001/client/callback.php (cliente simples)
-- Clique em "Login com OAuth2"
-- Use as credenciais:
-  - **Usuário:** usuario1
-  - **Senha:** senha123
-  - **MFA:** exigido (TOTP) — configure o segredo exibido no primeiro login ou use `php server/totp_code.php usuario1`
-  
-  ou
-  
-  - **Usuário:** usuario2
-  - **Senha:** senha456
+- Servidor: `http://localhost:8000`
+- Cliente completo: `http://localhost:8001/oauth2_client.php`
+- Cliente simples: `http://localhost:8001/callback.php`
 
-#### Via cURL (Teste Manual):
+## Endpoints
 
-**1. Obter Authorization Code:**
+### MVC
+
+- `GET|POST /authorize`
+- `POST /token`
+- `GET|POST /userinfo`
+- `GET|POST /device`
+- `GET|POST /device/verify`
+- `POST /revoke`
+- `POST /introspect`
+- `GET /.well-known/openid-configuration`
+- `GET /debug`
+
+### Legado (compatibilidade)
+
+- `GET|POST /oauth2_complete.php?action=...`
+- `GET|POST /oauth2_server.php?action=...`
+
+Actions suportadas: `authorize`, `token`, `userinfo`, `device`, `device_code`, `revoke`, `introspect`, `well-known`, `debug`. A action `clear_storage` permanece bloqueada no endpoint público.
+
+## Storage
+
+O storage padrão é `storage/oauth2_storage.json`. O caminho pode ser sobrescrito por `OAUTH_STORAGE_PATH`.
+
+Legado suportado para leitura/migração:
+
+- `session/oauth2_storage.json`
+- `sys_get_temp_dir()/oauth2_storage_<USER>.json`
+
+Migração manual:
+
 ```bash
-curl -X GET "http://localhost:8000/oauth2_server.php?action=authorize&client_id=cliente_teste&redirect_uri=http://localhost:8001/callback.php&response_type=code&scope=openid%20profile&state=xyz123"
+c:\php\php.exe scripts/migrate_storage.php
 ```
 
-**2. Trocar Code por Access Token:**
+## Credenciais de teste
+
+Usuários:
+
+- `usuario1` / `senha123` (com MFA/TOTP)
+- `usuario2` / `senha456`
+
+Cliente padrão:
+
+- Client ID: `cliente_teste`
+- Client Secret: `senha_secreta_123`
+
+As credenciais do cliente ficam no servidor do cliente MVC; o navegador não recebe o secret.
+
+## Fluxos cobertos
+
+- Authorization Code + PKCE
+- Implicit / Hybrid (OIDC)
+- Password Grant
+- Client Credentials
+- Device Code
+- Refresh Token
+- Token Revocation
+- Token Introspection
+- JWT Bearer
+- Token Exchange
+- SAML2 Bearer
+
+## Verificação
+
+Lint:
+
+```powershell
+Get-ChildItem -Recurse -Filter *.php | ForEach-Object { c:\php\php.exe -l $_.FullName }
+```
+
+Suíte da fase 10:
+
 ```bash
-curl -X POST "http://localhost:8000/oauth2_server.php?action=token" \
-  -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "client_id=cliente_teste&client_secret=senha_secreta_123&grant_type=authorization_code&code=SEU_CODE_AQUI&redirect_uri=http://localhost:8001/callback.php"
+c:\php\php.exe tests/verify_phase10.php
+c:\php\php.exe tests/verify_legacy.php
 ```
 
-**3. Usar Access Token para Obter Dados:**
+Composer:
+
 ```bash
-curl -X GET "http://localhost:8000/oauth2_server.php?action=userinfo" \
-  -H "Authorization: Bearer SEU_TOKEN_AQUI"
+composer validate
+composer dump-autoload -o
 ```
 
-## 📋 Endpoints Disponíveis
+## Observações
 
-### Authorization Endpoint
-```
-GET /oauth2_server.php?action=authorize
-```
-**Parâmetros:**
-- `client_id` (obrigatório): ID do cliente
-- `redirect_uri` (obrigatório): URI de callback
-- `response_type` (obrigatório): deve ser "code"
-- `scope` (opcional): escopos solicitados
-- `state` (recomendado): valor aleatório para CSRF protection
-
-### Token Endpoint
-```
-POST /oauth2_server.php?action=token
-```
-**Parâmetros (form-data):**
-- `client_id` (obrigatório): ID do cliente
-- `client_secret` (obrigatório): Senha do cliente
-- `grant_type` (obrigatório): "authorization_code"
-- `code` (obrigatório): Authorization code recebido
-- `redirect_uri` (obrigatório): Mesmo redirect_uri usado antes
-
-**Resposta:**
-```json
-{
-  "access_token": "...",
-  "token_type": "Bearer",
-  "expires_in": 3600,
-  "refresh_token": "...",
-  "scope": "openid profile"
-}
-```
-
-### UserInfo Endpoint
-```
-GET /oauth2_server.php?action=userinfo
-Header: Authorization: Bearer ACCESS_TOKEN
-```
-
-**Resposta:**
-```json
-{
-  "sub": "usuario1",
-  "name": "Usuário Um",
-  "email": "usuario1@example.com",
-  "picture": "https://via.placeholder.com/150",
-  "scope": "openid profile"
-}
-```
-
-### Well-Known Endpoint (OpenID Connect Discovery)
-```
-GET /oauth2_server.php?action=well-known
-```
-
-### Debug Page
-```
-GET /oauth2_server.php?action=debug
-```
-Interface visual para ver:
-- Clientes registrados
-- Usuários cadastrados
-- Storage atual (tokens e codes)
-- Exemplos de endpoints
-
-## 🔐 Credenciais de Teste
-
-### Usuários:
-```
-usuario1 / senha123   (MFA/TOTP habilitado)
-usuario2 / senha456
-```
-
-> **MFA / TOTP (RFC 6238):** `usuario1` exige segundo fator no login interativo (`/authorize`) e no Device Flow. No primeiro login, o servidor exibe o segredo Base32 e a URI `otpauth://` para configurar em um app autenticador (Google Authenticator, Authy, etc.). Para testes via CLI, use `php server/totp_code.php usuario1` para obter o código atual. Detalhes em `docs/PLAN_MFA_TOTP.md`.
-
-### Cliente OAuth2:
-```
-Client ID: cliente_teste
-Client Secret: senha_secreta_123
-Redirect URIs:
-  - http://localhost:8001/callback
-  - http://localhost:3000/callback
-```
-
-## 📦 Configurações
-
-### Arquivo: oauth2_server.php
-
-Para adicionar novos usuários, edite a array `$users`:
-```php
-$users = [
-    'seu_usuario' => [
-        'password' => password_hash('sua_senha', PASSWORD_BCRYPT),
-        'email' => 'seu_email@example.com',
-        'name' => 'Seu Nome',
-        'picture' => 'https://exemplo.com/foto.jpg',
-    ],
-];
-```
-
-Para adicionar novos clientes OAuth2, edite a array `$clients`:
-```php
-$clients = [
-    'seu_client_id' => [
-        'client_id' => 'seu_client_id',
-        'client_secret' => 'sua_senha_secreta',
-        'redirect_uris' => [
-            'http://seu-app.com/callback',
-        ],
-        'allowed_scopes' => ['openid', 'profile', 'email'],
-    ],
-];
-```
-
-## 🔄 Fluxo OAuth2 Authorization Code
-
-```
-┌─────────┐                                    ┌──────────────┐
-│ Cliente │                                    │ OAuth2       │
-│         │                                    │ Server       │
-└────┬────┘                                    └──────┬───────┘
-     │                                                │
-     │  1. Redireciona para authorize                │
-     ├───────────────────────────────────────────────>
-     │                                                │
-     │  2. Usuário faz login e autoriza              │
-     │     (form POST)                               │
-     │<───────────────────────────────────────────────┤
-     │                                                │
-     │  3. Redireciona com authorization code        │
-     │<───────────────────────────────────────────────┤
-     │                                                │
-     │  4. Troca code por token (POST /token)        │
-     ├───────────────────────────────────────────────>
-     │                                                │
-     │  5. Retorna access_token                      │
-     │<───────────────────────────────────────────────┤
-     │                                                │
-     │  6. Usa token para acessar userinfo           │
-     ├───────────────────────────────────────────────>
-     │                                                │
-     │  7. Retorna dados do usuário                  │
-     │<───────────────────────────────────────────────┤
-```
-
-## 💾 Armazenamento
-
-Os tokens são armazenados em `/tmp/oauth2_storage.json`:
-- Authorization codes (expiram em 10 minutos)
-- Access tokens (expiram em 1 hora)
-- Refresh tokens (sem expiração definida)
-
-**Nota:** Em produção, use um banco de dados real!
-
-## ⚙️ Tecnologias
-
-- PHP 7.3+
-- Sem frameworks
-- Sem dependências externas
-- Segurança básica:
-  - Senha com bcrypt
-  - Authorization codes com expiração
-  - Access tokens com expiração
-  - State parameter para CSRF protection
-
-## 🐛 Debug
-
-Acesse http://localhost:8000/oauth2_server.php?action=debug para ver:
-- Todos os clientes registrados
-- Todos os usuários cadastrados
-- Storage atual (tokens e codes gerados)
-- Exemplos de uso dos endpoints
-
-## ⚠️ Notas Importantes
-
-1. **NÃO USE EM PRODUÇÃO** - Este código é apenas para aprendizado e testes
-2. **Storage em Memória** - Os tokens são armazenados em arquivo JSON, não em banco de dados
-3. **HTTP** - Este servidor usa HTTP, nunca HTTPS. Em produção, use HTTPS obrigatoriamente
-4. **CORS** - Sem suporte a CORS implementado
-5. **Rate Limiting** - Sem proteção contra brute force
-
-## 📚 Estrutura do Projeto
-
-```
-php-oauth/
-├── server/
-│   ├── oauth2_server.php        ← Servidor simples (Authorization Code)
-│   ├── oauth2_complete.php      ← Servidor completo (4 grant types + OIDC)
-│   └── totp_code.php            ← CLI: gera código TOTP atual (MFA)
-├── client/
-│   ├── callback.php             ← Cliente simples
-│   └── oauth2_client.php        ← Cliente completo (4 flows)
-├── session/
-│   └── oauth2_storage.json      ← Storage de tokens/codes
-├── docs/
-│   ├── GUIA_CLIENTE.md
-│   ├── INDEX.md
-│   ├── LEIA_PRIMEIRO.txt
-│   └── QUICK_REFERENCE.md
-└── README.md
-```
-
-### Estrutura interna de cada servidor
-
-```
-oauth2_server.php / oauth2_complete.php
-├── Configurações
-├── Banco de dados simulado
-│   ├── Clientes
-│   ├── Usuários
-│   └── Storage (tokens e codes)
-├── Funções utilitárias
-├── Handlers de ações
-│   ├── handleAuthorize() - Passo 1
-│   ├── showLoginForm() - Formulário de login
-│   ├── handleToken() - Passo 2
-│   ├── handleUserInfo() - Obter dados do usuário
-│   ├── handleWellKnown() - OpenID Discovery
-│   └── handleDebug() - Interface de debug
-└── Roteador principal
-```
-
-## 🧪 Exemplos de Integração
-
-### JavaScript/Fetch:
-```javascript
-// 1. Redirecionar para authorize
-const authUrl = new URL('http://localhost:8000/oauth2_server.php');
-authUrl.searchParams.set('action', 'authorize');
-authUrl.searchParams.set('client_id', 'cliente_teste');
-authUrl.searchParams.set('redirect_uri', 'http://localhost:8001/callback');
-authUrl.searchParams.set('response_type', 'code');
-authUrl.searchParams.set('scope', 'openid profile');
-authUrl.searchParams.set('state', generateRandomState());
-window.location.href = authUrl.toString();
-
-// 2. No callback, trocar code por token
-const code = new URLSearchParams(window.location.search).get('code');
-const response = await fetch('http://localhost:8000/oauth2_server.php?action=token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-        client_id: 'cliente_teste',
-        client_secret: 'senha_secreta_123',
-        grant_type: 'authorization_code',
-        code: code,
-        redirect_uri: 'http://localhost:8001/callback'
-    })
-});
-const token = await response.json();
-
-// 3. Usar token para obter dados
-const userinfo = await fetch('http://localhost:8000/oauth2_server.php?action=userinfo', {
-    headers: { 'Authorization': `Bearer ${token.access_token}` }
-});
-const user = await userinfo.json();
-```
-
-
-
-## 📞 Suporte
-
-Para dúvidas sobre OAuth2:
-- [RFC 6749 - OAuth 2.0 Authorization Framework](https://tools.ietf.org/html/rfc6749)
-- [OpenID Connect Core](https://openid.net/specs/openid-connect-core-1_0.html)
-
----
-
-**Criado para aprendizado e testes. Não use em produção!** 🚀
+- Projeto para desenvolvimento/testes; não usar em produção sem hardening adicional.
+- O storage JSON é adequado para testes locais; produção deve usar persistência real.
+- `usuario1` exige TOTP no fluxo interativo/device. Os segredos TOTP podem ser persistidos no storage para cenários de teste controlados.
