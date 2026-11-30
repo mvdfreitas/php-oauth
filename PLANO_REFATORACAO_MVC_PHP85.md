@@ -299,6 +299,7 @@ final readonly class AuthorizeController extends Controller
 - [x] **10.10** Adicionar CI com lint, `composer validate`, PHPStan, PHPUnit e suítes `verify`
 - [x] **10.11** Implementar middlewares globais de security headers e cache OAuth2 no pipeline do `Router`
 - [x] **10.12** Remover `session/oauth2_storage.json` do Git, proteger `session/*.json` no `.gitignore` e atualizar a documentação
+- [x] **10.13** Criar `MANUAL_USUARIO.md` com instruções de execução, credenciais, fluxos e solução de problemas
 
 ## 7. Checklist de Validação
 

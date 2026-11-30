@@ -2,6 +2,8 @@
 
 Servidor OAuth2/OpenID Connect em PHP 8.5, organizado em MVC leve, sem framework. O projeto mantém compatibilidade com os endpoints legados usados pelo cliente de testes.
 
+Para um passo a passo completo de execução e uso da interface, veja o [Manual do Usuário](MANUAL_USUARIO.md).
+
 ## Requisitos
 
 - PHP 8.5+
