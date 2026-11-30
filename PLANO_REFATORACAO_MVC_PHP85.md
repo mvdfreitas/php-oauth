@@ -35,6 +35,8 @@
 | `array_first()` e `array_last()` | Manipulação de arrays (tokens, scopes) | Mais legível que `reset()/end()` ou indexação manual. |
 | Pipe Operator (`\|>`) | Transformações de dados (ex: parsing de scope, filtragem de claims) | Melhora a fluidez e legibilidade de pipelines. |
 
+> Status: `readonly`, enums, atributos, `match`, constructor promotion, first-class callable syntax, `array_first()`/`array_last()` e pipe operator já aplicados. Property hooks e visibilidade assimétrica permanecem opcionais porque nenhum modelo atual precisa deles.
+
 ## 3. Nova Estrutura Proposta
 
 ```text
@@ -57,7 +59,7 @@ php-oauth/
 ├── public/              # Ponto de entrada web (index.php, assets)
 ├── routes/              # Definição de rotas
 ├── storage/             # Arquivos de armazenamento (migrado de session/)
-├── tests/               # Testes PHPUnit (futuro)
+├── tests/               # PHPUnit + verificações ponta a ponta da fase 10
 ├── vendor/              # Composer dependencies
 ├── composer.json
 └── README.md
@@ -70,8 +72,13 @@ php-oauth/
     "name": "projeto/php-oauth",
     "description": "Servidor OAuth2 completo em PHP 8.5",
     "type": "project",
+    "license": "MIT",
     "require": {
         "php": "^8.5"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5"
     },
     "autoload": {
         "psr-4": {
@@ -81,6 +88,11 @@ php-oauth/
             "app/Helpers/functions.php"
         ]
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
     "config": {
         "optimize-autoloader": true,
         "sort-packages": true,
@@ -89,8 +101,14 @@ php-oauth/
         }
     },
     "scripts": {
-        "start": "php -S localhost:8000 -t public",
-        "dump": "composer dump-autoload -o"
+        "start": "@php -S localhost:8000 -t public",
+        "dump": "@composer dump-autoload -o",
+        "analyse": "@php vendor/bin/phpstan analyse --no-progress",
+        "test": "@php vendor/bin/phpunit",
+        "verify:phase10": "@php tests/verify_phase10.php",
+        "verify:legacy": "@php tests/verify_legacy.php",
+        "verify": ["@verify:phase10", "@verify:legacy"],
+        "check": ["@analyse", "@test", "@verify"]
     }
 }
 ```
@@ -228,9 +246,9 @@ final readonly class AuthorizeController extends Controller
   - `app/Repositories/UserRepository.php`
   - `app/Repositories/TokenRepository.php`
   - `app/Repositories/AuthCodeRepository.php`
-- [x] **5.4** Utilizar property hooks caso algum modelo precise de computação
+- [x] **5.4** Utilizar recursos PHP 8.5 onde agregam valor (pipe operator em `parseScopes()`, `array_first()`/`array_last()` em `ScopeSet`; property hooks não necessários)
 
-> **Status atual:** fases 1-10 concluídas. Próximo passo sugerido: configurar análise estática (PHPStan/Psalm nível alto) e ampliar cobertura automatizada em CI.
+> **Status atual:** fases 1-10 concluídas. PHPStan nível máximo, PHPUnit e CI implantados. Próximo passo sugerido: reduzir gradualmente o baseline do PHPStan e ampliar a cobertura de testes.
 
 ### Fase 6: Controllers
 - [x] **6.1** `app/Controllers/Auth/AuthorizeController.php` - Endpoint authorize (usar atributos #[Route])
@@ -276,13 +294,18 @@ final readonly class AuthorizeController extends Controller
 - [x] **10.5** Verificar com `php -l` em todos os arquivos PHP do projeto (incluindo `scripts/` e `tests/`)
 - [x] **10.6** Checar por possíveis deprecações PHP 8.5 (`tests/verify_phase10.php` e `tests/verify_legacy.php` convertem warnings/deprecações em falha; execução limpa no PHP 8.5.13)
 - [x] **10.7** Rodar `composer dump-autoload -o`
+- [x] **10.8** Configurar PHPStan em `level: max` com `phpVersion: 80500` e baseline inicial da dívida pré-existente
+- [x] **10.9** Adicionar PHPUnit com testes unitários (`ScopeSet`, `StorageService`, `Router`) e de integração (discovery e password grant)
+- [x] **10.10** Adicionar CI com lint, `composer validate`, PHPStan, PHPUnit e suítes `verify`
+- [x] **10.11** Implementar middlewares globais de security headers e cache OAuth2 no pipeline do `Router`
+- [x] **10.12** Remover `session/oauth2_storage.json` do Git, proteger `session/*.json` no `.gitignore` e atualizar a documentação
 
 ## 7. Checklist de Validação
 
-> Os itens de fluxo abaixo foram validados na camada de serviços (`verify_phase4.php`, `verify_saml.php`), via despacho `Router`/`Application` (`verify_phase6.php`), pelos entry points públicos da fase 8 (`verify_phase8.php`) e, após a fase 9, também pelo cliente MVC e seus shims legados (`client/oauth2_client.php`, `client/callback.php`, `client/device_cli.php`).
+> Os itens de fluxo abaixo são validados por `tests/verify_phase10.php` (serviços, `Router`/`Application`, entry points públicos, cliente MVC e fluxos OAuth2/OIDC), por `tests/verify_legacy.php` (shims e entry points legados) e pela suíte PHPUnit em `tests/Unit/` e `tests/Feature/`.
 
 - [x] `composer dump-autoload -o` funciona sem erros
-- [x] Todos os 103 arquivos de `app/`, `bootstrap/`, `routes/` e `public/` possuem `declare(strict_types=1);`
+- [x] Todos os 105 arquivos de `app/`, `bootstrap/`, `routes/` e `public/` possuem `declare(strict_types=1);` (120/120 em todo o repositório, excluindo `vendor/`)
 - [x] Enums utilizados ao invés de strings mágicas onde apropriado
 - [x] Value Objects imutáveis com `readonly` para dados sensíveis
 - [x] Suporte a atributos para rotas implementado
@@ -303,7 +326,10 @@ final readonly class AuthorizeController extends Controller
 - [x] Segredos do cliente mantidos no servidor do cliente, sem exposição ao navegador (fase 9)
 - [x] Storage persiste corretamente
 - [x] Sem warnings/erros PHP nos arquivos novos (`php -l` + scripts)
-- [ ] PHPStan/Psalm configurado para PHP 8.5 (futuro)
+- [x] PHPStan configurado em `level: max` para PHP 8.5 (baseline inicial; Psalm/Rector opcionais)
+- [x] PHPUnit configurado com testes unitários e de integração
+- [x] CI executando lint, validação Composer, PHPStan, PHPUnit e verificações legadas
+- [x] Middlewares globais implementados e storage legado removido do controle de versão
 
 ## 8. Riscos e Mitigações
 
@@ -320,7 +346,7 @@ final readonly class AuthorizeController extends Controller
 - **Strict Types**: `declare(strict_types=1);` em absolutamente todos os arquivos PHP novos.
 - **Testar o ambiente**: Antes de refatorar, rode o projeto atual com PHP 8.5 para identificar qualquer deprecação ou warning.
 - **Migração gradual**: Não tente converter tudo de uma vez para atributos. Comece pelo core (Router + Controllers principais) e vá expandindo. Mantenha compatibilidade com rotas registradas manualmente enquanto migra.
-- **Ferramentas**: Adicionar `phpstan/phpstan` com `phpVersion: 80500` e `rector/rector` configurado para PHP 8.5 para automatizar atualizações.
+- **Ferramentas**: `phpstan/phpstan` configurado com `phpVersion: 80500`; `rector/rector` e `psalm/psalm` permanecem opcionais conforme a evolução da dívida estática.
 - **Performance**: O autoload otimizado (`composer dump-autoload -o`) combinado com OPcache irá trazer bons ganhos.
 - **Segurança**: Continuar usando `hash_equals` para comparações sensíveis, prepared statements se migrar para banco real.
 
@@ -333,13 +359,17 @@ php -v
 # 2. Criar composer.json e instalar
 composer init --no-interaction --name="projeto/php-oauth" --type=project --require="php:^8.5"
 
-# 3. Configurar autoload
-composer dump-autoload
+# 3. Instalar dependências e configurar autoload
+composer install
+composer dump-autoload -o
 
-# 4. Iniciar servidor de desenvolvimento
+# 4. Rodar validação completa (análise estática, PHPUnit e verificações)
+composer check
+
+# 5. Iniciar servidor de desenvolvimento
 php -S localhost:8000 -t public
 
-# 5. Iniciar cliente MVC (fase 9)
+# 6. Iniciar cliente MVC (fase 9)
 php -S localhost:8001 -t public public/client.php
 ```
 

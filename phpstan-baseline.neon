@@ -1,0 +1,1387 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/Client/Commands/DeviceFlowCommand.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 6
+			path: app/Client/Commands/DeviceFlowCommand.php
+
+		-
+			message: '#^Parameter \#1 \$query of method App\\Client\\Services\\OAuthClientService\:\:completeSimpleAuthorization\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Client/Controllers/CallbackController.php
+
+		-
+			message: '#^Parameter \#1 \$parameters of method App\\Client\\Services\\OAuthClientService\:\:beginAuthorizationCode\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Client/Controllers/ClientController.php
+
+		-
+			message: '#^Parameter \#1 \$parameters of method App\\Client\\Services\\OAuthClientService\:\:beginImplicit\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Client/Controllers/ClientController.php
+
+		-
+			message: '#^Parameter \#1 \$parameters of method App\\Client\\Services\\OAuthClientService\:\:requestJwtBearer\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Client/Controllers/ClientController.php
+
+		-
+			message: '#^Parameter \#1 \$parameters of method App\\Client\\Services\\OAuthClientService\:\:requestSaml\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Client/Controllers/ClientController.php
+
+		-
+			message: '#^Parameter \#1 \$parameters of method App\\Client\\Services\\OAuthClientService\:\:requestTokenExchange\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Client/Controllers/ClientController.php
+
+		-
+			message: '#^Parameter \#1 \$parameters of method App\\Client\\Services\\OAuthClientService\:\:startDevice\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Client/Controllers/ClientController.php
+
+		-
+			message: '#^Parameter \#1 \$post of method App\\Client\\Services\\OAuthClientService\:\:completeImplicit\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Client/Controllers/ClientController.php
+
+		-
+			message: '#^Parameter \#1 \$query of method App\\Client\\Services\\OAuthClientService\:\:completeAuthorizationCode\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Client/Controllers/ClientController.php
+
+		-
+			message: '#^Method App\\Client\\Http\\HttpClient\:\:get\(\) has parameter \$headers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Client/Http/HttpClient.php
+
+		-
+			message: '#^Method App\\Client\\Http\\HttpClient\:\:post\(\) has parameter \$headers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Client/Http/HttpClient.php
+
+		-
+			message: '#^Method App\\Client\\Http\\HttpClient\:\:request\(\) has parameter \$headers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Client/Http/HttpClient.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Client/Http/HttpClient.php
+
+		-
+			message: '#^Parameter \#2 \$body of class App\\Client\\Http\\HttpResponse constructor expects string, string\|true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Client/Http/HttpClient.php
+
+		-
+			message: '#^Parameter \#2 \$options of function curl_setopt_array expects array\{10002\: non\-empty\-string, 19913\: bool, 13\: int, 10023\: array\<int, string\>, 47\?\: bool, 10015\?\: array\|string\}, array\{10002\: string, 19913\: true, 13\: int, 10023\: array, 47\: true, 10015\: string\}\|array\{10002\: string, 19913\: true, 13\: int, 10023\: array\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Client/Http/HttpClient.php
+
+		-
+			message: '#^Parameter \#3 \$data of class App\\Client\\Http\\HttpResponse constructor expects array\<string, mixed\>\|null, array\<mixed, mixed\>\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Client/Http/HttpClient.php
+
+		-
+			message: '#^Parameter \#3 \$claims of class App\\Client\\ValueObjects\\IdTokenValidation constructor expects array\<string, mixed\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 5
+			path: app/Client/Services/IdTokenValidator.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/Client/Services/OAuthClientService.php
+
+		-
+			message: '#^Parameter \#1 \$parameters of method App\\Client\\Config\\ClientConfig\:\:authorizeUrl\(\) expects array\<string, int\|string\>, array\<string, string\|null\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Client/Services/OAuthClientService.php
+
+		-
+			message: '#^Method App\\Client\\Session\\ClientSession\:\:array\(\) should return array\<string, mixed\> but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Client/Session/ClientSession.php
+
+		-
+			message: '#^Method App\\Config\\Clients\:\:allowedScopes\(\) should return list\<string\> but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Config/Clients.php
+
+		-
+			message: '#^Method App\\Config\\Clients\:\:grantTypes\(\) should return list\<string\> but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Config/Clients.php
+
+		-
+			message: '#^Method App\\Config\\Clients\:\:redirectUris\(\) should return list\<string\> but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Config/Clients.php
+
+		-
+			message: '#^Method App\\Config\\Clients\:\:responseTypes\(\) should return list\<string\> but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Config/Clients.php
+
+		-
+			message: '#^Method App\\Config\\Clients\:\:samlTrust\(\) should return array\<string, mixed\> but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Config/Clients.php
+
+		-
+			message: '#^Method App\\Config\\OAuth\:\:claimsForScopes\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Config/OAuth.php
+
+		-
+			message: '#^Method App\\Contracts\\OAuthServiceInterface\:\:grant\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Contracts/OAuthServiceInterface.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Controllers/Auth/AuthorizeController.php
+
+		-
+			message: '#^Parameter \#1 \$parameters of method App\\Controllers\\Auth\\AuthorizeController\:\:consent\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Controllers/Auth/AuthorizeController.php
+
+		-
+			message: '#^Parameter \#1 \$parameters of method App\\Controllers\\Auth\\AuthorizeController\:\:enrollTotp\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Controllers/Auth/AuthorizeController.php
+
+		-
+			message: '#^Parameter \#1 \$parameters of method App\\Controllers\\Auth\\AuthorizeController\:\:login\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Controllers/Auth/AuthorizeController.php
+
+		-
+			message: '#^Parameter \#1 \$parameters of method App\\Controllers\\Auth\\AuthorizeController\:\:verifyTotp\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Controllers/Auth/AuthorizeController.php
+
+		-
+			message: '#^Parameter \#1 \$source of method App\\Controllers\\Auth\\AuthorizeController\:\:stringParam\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Controllers/Auth/AuthorizeController.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of function in_array expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Controllers/Auth/AuthorizeController.php
+
+		-
+			message: '#^Cannot access offset ''status'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Controllers/Auth/DeviceController.php
+
+		-
+			message: '#^Cannot access offset ''username'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Controllers/Auth/DeviceController.php
+
+		-
+			message: '#^Cannot access offset string on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Controllers/Auth/DeviceController.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Controllers/Auth/DeviceController.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Controllers/Auth/DeviceController.php
+
+		-
+			message: '#^Parameter \#1 \$parameters of method App\\Controllers\\Auth\\DeviceController\:\:resolveStatus\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Controllers/Auth/DeviceController.php
+
+		-
+			message: '#^Parameter \#1 \$source of method App\\Controllers\\Auth\\DeviceController\:\:stringParam\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Controllers/Auth/DeviceController.php
+
+		-
+			message: '#^Parameter \#2 \$device of method App\\Controllers\\Auth\\DeviceController\:\:resolveStatus\(\) expects array\<string, mixed\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Controllers/Auth/DeviceController.php
+
+		-
+			message: '#^Parameter \#1 \$source of method App\\Controllers\\Auth\\DeviceVerifyController\:\:stringParam\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Controllers/Auth/DeviceVerifyController.php
+
+		-
+			message: '#^Method App\\Controllers\\Auth\\IntrospectController\:\:withClientCredentials\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Controllers/Auth/IntrospectController.php
+
+		-
+			message: '#^Parameter \#1 \$parameters of method App\\Controllers\\Auth\\IntrospectController\:\:withClientCredentials\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Controllers/Auth/IntrospectController.php
+
+		-
+			message: '#^Parameter \#1 \$source of method App\\Controllers\\Auth\\IntrospectController\:\:stringParam\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 5
+			path: app/Controllers/Auth/IntrospectController.php
+
+		-
+			message: '#^Method App\\Controllers\\Auth\\RevokeController\:\:withClientCredentials\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Controllers/Auth/RevokeController.php
+
+		-
+			message: '#^Parameter \#1 \$parameters of method App\\Controllers\\Auth\\RevokeController\:\:withClientCredentials\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Controllers/Auth/RevokeController.php
+
+		-
+			message: '#^Parameter \#1 \$source of method App\\Controllers\\Auth\\RevokeController\:\:stringParam\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Controllers/Auth/RevokeController.php
+
+		-
+			message: '#^Method App\\Controllers\\Auth\\TokenController\:\:withClientCredentials\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Controllers/Auth/TokenController.php
+
+		-
+			message: '#^Parameter \#1 \$data of method App\\Controllers\\Auth\\TokenController\:\:noStoreJson\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Controllers/Auth/TokenController.php
+
+		-
+			message: '#^Parameter \#1 \$parameters of method App\\Controllers\\Auth\\TokenController\:\:withClientCredentials\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Controllers/Auth/TokenController.php
+
+		-
+			message: '#^Parameter \#1 \$source of method App\\Controllers\\Auth\\TokenController\:\:stringParam\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Controllers/Auth/TokenController.php
+
+		-
+			message: '#^Parameter \#2 \$parameters of method App\\Contracts\\OAuthServiceInterface\:\:grant\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Controllers/Auth/TokenController.php
+
+		-
+			message: '#^Parameter \#1 \$objectOrClass of class ReflectionClass constructor expects class\-string\<T of object\>\|T of object, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Core/Container.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 3
+			path: app/Core/Request.php
+
+		-
+			message: '#^Method App\\Core\\Request\:\:__construct\(\) has parameter \$body with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Core/Request.php
+
+		-
+			message: '#^Method App\\Core\\Request\:\:__construct\(\) has parameter \$cookies with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Core/Request.php
+
+		-
+			message: '#^Method App\\Core\\Request\:\:__construct\(\) has parameter \$files with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Core/Request.php
+
+		-
+			message: '#^Method App\\Core\\Request\:\:__construct\(\) has parameter \$query with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Core/Request.php
+
+		-
+			message: '#^Method App\\Core\\Request\:\:__construct\(\) has parameter \$server with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Core/Request.php
+
+		-
+			message: '#^Method App\\Core\\Request\:\:all\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Core/Request.php
+
+		-
+			message: '#^Method App\\Core\\Request\:\:isJsonContentType\(\) has parameter \$server with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Core/Request.php
+
+		-
+			message: '#^Property App\\Core\\Request\:\:\$cookies is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Core/Request.php
+
+		-
+			message: '#^Property App\\Core\\Request\:\:\$files is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Core/Request.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Core/Response.php
+
+		-
+			message: '#^Method App\\Core\\Response\:\:__construct\(\) has parameter \$headers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Core/Response.php
+
+		-
+			message: '#^Method App\\Core\\Response\:\:headers\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Core/Response.php
+
+		-
+			message: '#^Method App\\Core\\Response\:\:html\(\) has parameter \$headers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Core/Response.php
+
+		-
+			message: '#^Method App\\Core\\Response\:\:json\(\) has parameter \$headers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Core/Response.php
+
+		-
+			message: '#^Method App\\Core\\Response\:\:text\(\) has parameter \$headers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Core/Response.php
+
+		-
+			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Core/Response.php
+
+		-
+			message: '#^Anonymous function should return App\\Core\\Response but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Core/Router.php
+
+		-
+			message: '#^Method App\\Core\\Router\:\:invoke\(\) has parameter \$parameters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Core/Router.php
+
+		-
+			message: '#^Method App\\Core\\Router\:\:middlewaresFrom\(\) has parameter \$target with generic class ReflectionClass but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Core/Router.php
+
+		-
+			message: '#^Method App\\Core\\Router\:\:middlewaresFrom\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Core/Router.php
+
+		-
+			message: '#^Method App\\Core\\Router\:\:runPipeline\(\) has parameter \$middlewares with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Core/Router.php
+
+		-
+			message: '#^Method App\\Core\\Router\:\:runPipeline\(\) has parameter \$parameters with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Core/Router.php
+
+		-
+			message: '#^Parameter \#1 \$objectOrClass of class ReflectionClass constructor expects class\-string\<T of object\>\|T of object, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Core/Router.php
+
+		-
+			message: '#^Parameter \#4 \$middlewares of method App\\Core\\Router\:\:register\(\) expects list\<callable\(\)\: mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Core/Router.php
+
+		-
+			message: '#^Trying to invoke mixed but it''s not a callable\.$#'
+			identifier: callable.nonCallable
+			count: 1
+			path: app/Core/Router.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Helpers/functions.php
+
+		-
+			message: '#^Function App\\Helpers\\claimsForScopes\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Helpers/functions.php
+
+		-
+			message: '#^Function App\\Helpers\\isScopeSubset\(\) has parameter \$granted with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Helpers/functions.php
+
+		-
+			message: '#^Function App\\Helpers\\validateScopes\(\) has parameter \$allowed with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Helpers/functions.php
+
+		-
+			message: '#^Offset float\|int might not exist on ''ABCDEFGHIJKLMNOPQRS…''\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Helpers/functions.php
+
+		-
+			message: '#^Parameter \#1 \$num of function decbin expects int, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Helpers/functions.php
+
+		-
+			message: '#^Parameter \#2 \$arrays of function array_diff expects an array of values castable to string, array given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Helpers/functions.php
+
+		-
+			message: '#^Cannot call method withHeader\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Middleware/OAuthCacheControlMiddleware.php
+
+		-
+			message: '#^Method App\\Middleware\\OAuthCacheControlMiddleware\:\:handle\(\) should return App\\Core\\Response but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Middleware/OAuthCacheControlMiddleware.php
+
+		-
+			message: '#^Cannot call method withHeader\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Middleware/SecurityHeadersMiddleware.php
+
+		-
+			message: '#^Method App\\Middleware\\SecurityHeadersMiddleware\:\:handle\(\) should return App\\Core\\Response but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Middleware/SecurityHeadersMiddleware.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/Models/AccessToken.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 3
+			path: app/Models/AccessToken.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 2
+			path: app/Models/AuthorizationCode.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 4
+			path: app/Models/AuthorizationCode.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 2
+			path: app/Models/Client.php
+
+		-
+			message: '#^Parameter \$samlTrust of class App\\Models\\Client constructor expects array\<string, mixed\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Client.php
+
+		-
+			message: '#^Cannot access offset string on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Repositories/AuthCodeRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\AuthCodeRepository\:\:all\(\) should return array\<string, array\<string, mixed\>\> but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/AuthCodeRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\AuthCodeRepository\:\:find\(\) should return array\<string, mixed\>\|null but returns array\<mixed, mixed\>\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/AuthCodeRepository.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: app/Repositories/TokenRepository.php
+
+		-
+			message: '#^Cannot access offset ''expires_at'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Repositories/TokenRepository.php
+
+		-
+			message: '#^Cannot access offset mixed on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Repositories/TokenRepository.php
+
+		-
+			message: '#^Cannot access offset string on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Repositories/TokenRepository.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Repositories/TokenRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\TokenRepository\:\:all\(\) should return array\<string, array\<string, mixed\>\> but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/TokenRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\TokenRepository\:\:find\(\) should return array\<string, mixed\>\|null but returns array\<mixed, mixed\>\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/TokenRepository.php
+
+		-
+			message: '#^Method App\\Services\\Jwt\\JwtService\:\:decodeSegment\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Jwt/JwtService.php
+
+		-
+			message: '#^Method App\\Services\\Jwt\\JwtService\:\:rsaSignature\(\) should return string but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Jwt/JwtService.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$payload$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Services/Jwt/JwtService.php
+
+		-
+			message: '#^Parameter \#1 \$payload of method App\\Services\\Jwt\\JwtService\:\:clientIdFromPayload\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Jwt/JwtService.php
+
+		-
+			message: '#^Parameter \#5 \$payload of method App\\Services\\Jwt\\JwtService\:\:verifySignature\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Jwt/JwtService.php
+
+		-
+			message: '#^Binary operation "\." between ''Assertion SAML…'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Binary operation "\." between ''Assertion inválida\: '' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Binary operation "\." between ''Client SAML…'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Binary operation "\." between ''Client assertion…'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Cannot access offset ''aud'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Cannot access offset ''iss'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Cannot access offset ''last_poll'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Cannot access offset ''sub'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Cannot access offset string on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 4
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 11
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Method App\\Services\\OAuth\\OAuthService\:\:authorizationCode\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Method App\\Services\\OAuth\\OAuthService\:\:clientCredentials\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Method App\\Services\\OAuth\\OAuthService\:\:deviceCode\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Method App\\Services\\OAuth\\OAuthService\:\:grant\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Method App\\Services\\OAuth\\OAuthService\:\:jwtBearer\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Method App\\Services\\OAuth\\OAuthService\:\:outcome\(\) has parameter \$metadata with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Method App\\Services\\OAuth\\OAuthService\:\:outcome\(\) should return array\{username\: string, scope\: string, with_refresh_token\: bool, metadata\: array\<string, mixed\>, nonce\: string\|null, issued_token_type\: string\|null\} but returns array\{username\: string, scope\: string, with_refresh_token\: bool, metadata\: array, nonce\: string\|null, issued_token_type\: string\|null\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Method App\\Services\\OAuth\\OAuthService\:\:password\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Method App\\Services\\OAuth\\OAuthService\:\:refreshToken\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Method App\\Services\\OAuth\\OAuthService\:\:samlBearer\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Method App\\Services\\OAuth\\OAuthService\:\:tokenExchange\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Parameter \#1 \$source of method App\\Services\\OAuth\\OAuthService\:\:stringParam\(\) expects array\<string, mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Parameter \#2 \$claims of function App\\Helpers\\filterUserDataByClaims expects list\<string\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of function in_array expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Parameter \#2 \$query of method App\\Services\\OAuth\\OAuthService\:\:redirectUrl\(\) expects array\<string, string\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Parameter \#2 \$trustConfig of method App\\Contracts\\SamlServiceInterface\:\:validateAssertion\(\) expects array\<string, mixed\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Parameter \#2 \$username of method App\\Contracts\\TokenServiceInterface\:\:issue\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Parameter \#3 \$fragment of method App\\Services\\OAuth\\OAuthService\:\:redirectUrl\(\) expects array\<string, string\>, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Parameter \#3 \$scope of method App\\Contracts\\TokenServiceInterface\:\:issue\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Parameter \#5 \$withRefreshToken of method App\\Contracts\\TokenServiceInterface\:\:issue\(\) expects bool, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Parameter \#6 \$metadata of method App\\Contracts\\TokenServiceInterface\:\:issue\(\) expects array\<string, mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Parameter \#7 \$nonce of method App\\Contracts\\TokenServiceInterface\:\:issue\(\) expects string\|null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/OAuth/OAuthService.php
+
+		-
+			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 2
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Binary operation "\." between ''Issuer não…'' and mixed results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Call to an undefined method \(DOMNode\|false\)\:\:getElementsByTagNameNS\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Call to an undefined method DOMNode\:\:getElementsByTagNameNS\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Cannot access offset ''audiences'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Cannot access offset ''confirmation'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Cannot access offset ''issuer'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Cannot access offset ''name_id'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Cannot access offset ''not_before'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Cannot access offset ''not_on_or_after'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Cannot access property \$length on array\|DOMNodeList\<DOMElement\>\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Cannot access property \$parentNode on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Cannot call method getAttribute\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Cannot call method getElementsByTagNameNS\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Cannot call method item\(\) on array\|DOMNodeList\<DOMElement\>\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Cannot call method item\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Cannot call method removeChild\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Method App\\Services\\Saml\\SamlService\:\:issuer\(\) should return string\|null but returns mixed\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Method App\\Services\\Saml\\SamlService\:\:validateConditions\(\) has parameter \$trustConfig with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Method App\\Services\\Saml\\SamlService\:\:validateConditions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Method App\\Services\\Saml\\SamlService\:\:validateSubjectConfirmation\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_intersect expects an array of values castable to string, array\<mixed, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Parameter \#1 \$data of method App\\Services\\Saml\\SamlService\:\:validateConditions\(\) expects array\<string, mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Parameter \#1 \$data of method App\\Services\\Saml\\SamlService\:\:validateSubjectConfirmation\(\) expects array\<string, mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Parameter \#1 \$error of method App\\Services\\Saml\\SamlService\:\:failure\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Parameter \#1 \$keys of method App\\Services\\Saml\\SamlService\:\:publicKey\(\) expects array\<string, mixed\>, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Parameter \#1 \$trustConfig of method App\\Services\\Saml\\SamlService\:\:clockSkew\(\) expects array\<string, mixed\>, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of function in_array expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Parameter \#2 \.\.\.\$arrays of function array_intersect expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>textContent" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Services/Saml/SamlService.php
+
+		-
+			message: '#^Method App\\Services\\Storage\\StorageService\:\:load\(\) should return array\<string, mixed\> but returns array\<mixed, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Storage/StorageService.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/Services/Token/TokenService.php
+
+		-
+			message: '#^Cannot cast mixed to int\.$#'
+			identifier: cast.int
+			count: 1
+			path: app/ValueObjects/TokenResponse.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 3
+			path: app/ValueObjects/TokenResponse.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Views/client/callback.php
+
+		-
+			message: '#^Cannot access property \$serverUrl on mixed\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Views/client/flows/exchange.php
+
+		-
+			message: '#^Variable \$config might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Views/client/flows/exchange.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
+			path: app/Views/client/index.php
+
+		-
+			message: '#^Cannot access offset ''ok'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/verify_legacy.php
+
+		-
+			message: '#^Function assertCleanLogs\(\) has parameter \$client with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: tests/verify_legacy.php
+
+		-
+			message: '#^Function request\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/verify_legacy.php
+
+		-
+			message: '#^Function startServer\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: tests/verify_legacy.php
+
+		-
+			message: '#^Function startServer\(\) has parameter \$environment with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/verify_legacy.php
+
+		-
+			message: '#^Offset ''running'' on array\{command\: string, pid\: int, running\: bool, signaled\: bool, stopped\: bool, exitcode\: int, termsig\: int, stopsig\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: tests/verify_legacy.php
+
+		-
+			message: '#^Parameter \#1 \$process of function stopServer expects resource, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/verify_legacy.php
+
+		-
+			message: '#^Parameter \#1 \$server of function assertCleanLogs expects resource, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/verify_legacy.php
+
+		-
+			message: '#^Parameter \#2 \$options of function curl_setopt_array expects array\{10002\: non\-empty\-string, 19913\: bool, 13\: int, 156\: int, 42\: bool, 52\: bool, 47\?\: bool, 10015\?\: array\|string, \.\.\.\}, array\{10002\: string, 19913\: true, 13\: 15, 156\: 1000, 42\: true, 52\: false, 10082\: string, 10031\: string\}\|array\{10002\: string, 19913\: true, 13\: 15, 156\: 1000, 42\: true, 52\: false, 47\: true, 10015\: string, \.\.\.\}\|array\{10002\: string, 19913\: true, 13\: 15, 156\: 1000, 42\: true, 52\: false, 47\: true, 10015\: string\}\|array\{10002\: string, 19913\: true, 13\: 15, 156\: 1000, 42\: true, 52\: false\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/verify_legacy.php
+
+		-
+			message: '#^Parameter \#5 \$env_vars of function proc_open expects array\<string, mixed\>\|null, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/verify_legacy.php
+
+		-
+			message: '#^Call to an undefined method object\:\:handle\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Call to an undefined method object\:\:load\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Call to an undefined method object\:\:save\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot access offset ''access_token'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 10
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot access offset ''active'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot access offset ''code'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 6
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot access offset ''device_code'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot access offset ''grant_types_supported'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot access offset ''id_token'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot access offset ''issued_token_type'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot access offset ''issuer'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot access offset ''refresh_token'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot access offset ''state'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot access offset ''status'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot access offset ''sub'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot access offset ''totp_secrets'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot access offset ''user_code'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot access offset ''usuario1'' on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot call method body\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot call method headers\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot call method status\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 3
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Function authorizeCode\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Function dispatch\(\) has parameter \$body with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Function dispatch\(\) has parameter \$server with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Function dispatch\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Function grantToken\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Function redirectParts\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Function tokenRequest\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Parameter \#1 \$haystack of function str_contains expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Parameter \#1 \$json of function json_decode expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Parameter \#1 \$privateKeyPem of function signedSamlAssertion expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Parameter \#1 \$response of function redirectParts expects array\{headers\: array\<string, string\>\}, array given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Parameter \#1 \$string of function base64_encode expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/verify_phase10.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of function in_array expects array, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/verify_phase10.php

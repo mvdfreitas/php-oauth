@@ -28,6 +28,16 @@ final readonly class ScopeSet
         return array_diff($this->scopes, $other->scopes) === [];
     }
 
+    public function first(): ?string
+    {
+        return array_first($this->scopes);
+    }
+
+    public function last(): ?string
+    {
+        return array_last($this->scopes);
+    }
+
     public function toString(): string
     {
         return implode(' ', $this->scopes);

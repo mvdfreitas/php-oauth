@@ -1,0 +1,17 @@
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: max
+    phpVersion: 80500
+    paths:
+        - app
+        - bootstrap
+        - public
+        - routes
+        - scripts
+        - tests
+    excludePaths:
+        - tests/Fixtures
+    reportUnmatchedIgnoredErrors: false
+    treatPhpDocTypesAsCertain: false

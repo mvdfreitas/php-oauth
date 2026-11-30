@@ -20,6 +20,8 @@ use App\Core\Application;
 use App\Core\Container;
 use App\Core\Router;
 use App\Core\View;
+use App\Middleware\OAuthCacheControlMiddleware;
+use App\Middleware\SecurityHeadersMiddleware;
 use App\Repositories\AuthCodeRepository;
 use App\Repositories\ClientRepository;
 use App\Repositories\TokenRepository;
@@ -74,6 +76,8 @@ $container->set(OAuthServiceInterface::class, $oauth);
 $container->set(View::class, new View(dirname(__DIR__) . '/app/Views'));
 
 $router = new Router($container);
+$router->middleware(new SecurityHeadersMiddleware());
+$router->middleware(new OAuthCacheControlMiddleware());
 
 foreach (['routes/api.php', 'routes/web.php'] as $routes) {
     $register = require dirname(__DIR__) . '/' . $routes;

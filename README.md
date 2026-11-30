@@ -6,7 +6,7 @@ Servidor OAuth2/OpenID Connect em PHP 8.5, organizado em MVC leve, sem framework
 
 - PHP 8.5+
 - Extensões comuns: `curl`, `openssl`, `mbstring`, `sockets`
-- Composer 2.x (opcional; existe fallback de autoload em `bootstrap/autoload.php`)
+- Composer 2.x (necessário para PHPStan/PHPUnit; existe fallback de autoload em `bootstrap/autoload.php`)
 
 No ambiente deste projeto, use `c:\php\php.exe` para executar com PHP 8.5.
 
@@ -18,15 +18,17 @@ app/
   Config/          # Configuração da aplicação, OAuth2, clientes e usuários
   Controllers/     # Controllers do servidor OAuth2/OIDC
   Core/            # Application, Router, Request, Response, View, Container
+  Middleware/      # Middlewares globais (headers de segurança e cache OAuth2)
   Repositories/    # Persistência baseada em storage JSON
   Services/        # OAuth, JWT, SAML, TOTP, storage, tokens
+  ValueObjects/    # DTOs imutáveis
   Views/           # Views do servidor e do cliente
 bootstrap/         # Bootstrap do servidor e do cliente
 public/            # Front controllers e shims legados
 routes/            # Rotas do servidor e do cliente
 scripts/           # Scripts utilitários
-storage/           # Storage padrão do OAuth2
-tests/             # Verificações automatizadas sem dependências externas
+storage/           # Storage padrão do OAuth2 (ignorado pelo Git)
+tests/             # PHPUnit + verificações ponta a ponta da fase 10
 ```
 
 ## Como executar
@@ -76,7 +78,7 @@ O storage padrão é `storage/oauth2_storage.json`. O caminho pode ser sobrescri
 
 Legado suportado para leitura/migração:
 
-- `session/oauth2_storage.json`
+- `session/oauth2_storage.json` (não versionado)
 - `sys_get_temp_dir()/oauth2_storage_<USER>.json`
 
 Migração manual:
@@ -115,24 +117,31 @@ As credenciais do cliente ficam no servidor do cliente MVC; o navegador não rec
 
 ## Verificação
 
-Lint:
+Lint (excluindo `vendor/`):
 
 ```powershell
-Get-ChildItem -Recurse -Filter *.php | ForEach-Object { c:\php\php.exe -l $_.FullName }
+Get-ChildItem -Recurse -Filter *.php | Where-Object { $_.FullName -notmatch '\\vendor\\' } | ForEach-Object { c:\php\php.exe -l $_.FullName }
 ```
 
-Suíte da fase 10:
+Ferramentas (use o PHP 8.5 explícito neste ambiente):
 
 ```bash
-c:\php\php.exe tests/verify_phase10.php
-c:\php\php.exe tests/verify_legacy.php
+c:\php\php.exe C:\composer\composer.phar validate --strict --no-check-publish
+c:\php\php.exe C:\composer\composer.phar dump-autoload -o
+c:\php\php.exe C:\composer\composer.phar analyse
+c:\php\php.exe C:\composer\composer.phar test
+c:\php\php.exe C:\composer\composer.phar verify
+c:\php\php.exe C:\composer\composer.phar check
 ```
 
-Composer:
+`verify` executa `tests/verify_phase10.php` e `tests/verify_legacy.php` com storage temporário e servidores efêmeros nas portas `8100`/`8101`. `check` executa análise estática, PHPUnit e as duas suítes de verificação.
+
+O PHPStan roda em `level: max` com `phpVersion: 80500`. O arquivo `phpstan-baseline.neon` congela apenas a dívida estática pré-existente; qualquer erro novo falha a análise.
+
+PHPUnit:
 
 ```bash
-composer validate
-composer dump-autoload -o
+c:\php\php.exe vendor\bin\phpunit
 ```
 
 ## Observações

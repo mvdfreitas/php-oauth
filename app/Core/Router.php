@@ -15,19 +15,30 @@ use ReflectionMethod;
 
 final class Router
 {
+    /** @var list<array{method: string, pattern: string, handler: callable, middlewares: list<callable>}> */
     private array $routes = [];
+
+    /** @var list<callable(Request, callable): Response> */
+    private array $globalMiddlewares = [];
 
     public function __construct(private readonly ?Container $container = null)
     {
     }
 
+    public function middleware(MiddlewareInterface $middleware): void
+    {
+        $this->globalMiddlewares[] = static fn(Request $request, callable $next): Response
+            => $middleware->handle($request, $next);
+    }
+
+    /** @param list<callable> $middlewares */
     public function register(string $method, string $path, callable $handler, array $middlewares = []): void
     {
         $this->routes[] = [
             'method' => HttpMethod::normalize($method)->value,
             'pattern' => $this->compilePath($path),
             'handler' => $handler,
-            'middlewares' => $middlewares,
+            'middlewares' => [...$this->globalMiddlewares, ...$middlewares],
         ];
     }
 

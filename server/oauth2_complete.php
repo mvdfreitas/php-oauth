@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 /**
  * Servidor OAuth2 Completo em PHP Puro
  * Com suporte a vários parâmetros e funcionalidades

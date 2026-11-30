@@ -4,6 +4,7 @@
 # Storage local (tokens, codes e dados sensíveis)
 /storage/*.json
 /storage/*.log
+/session/*.json
 
 # Ambiente
 .env

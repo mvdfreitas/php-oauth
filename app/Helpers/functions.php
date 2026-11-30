@@ -110,10 +110,13 @@ function userCode(): string
 /** @return list<string> */
 function parseScopes(string $scope): array
 {
-    return array_values(array_filter(
-        explode(' ', trim($scope)),
-        static fn(string $part): bool => $part !== '',
-    ));
+    return trim($scope)
+        |> (static fn(string $value): array => explode(' ', $value))
+        |> (static fn(array $parts): array => array_filter(
+            $parts,
+            static fn(string $part): bool => $part !== '',
+        ))
+        |> array_values(...);
 }
 
 /** @param list<string> $requested @param list<string> $granted */

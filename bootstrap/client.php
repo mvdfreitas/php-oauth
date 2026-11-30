@@ -13,6 +13,8 @@ use App\Core\Application;
 use App\Core\Container;
 use App\Core\Router;
 use App\Core\View;
+use App\Middleware\OAuthCacheControlMiddleware;
+use App\Middleware\SecurityHeadersMiddleware;
 
 require_once __DIR__ . '/autoload.php';
 
@@ -30,7 +32,15 @@ $container->set(OAuthClientService::class, new OAuthClientService($config, $http
 $container->set(View::class, new View(dirname(__DIR__) . '/app/Views/client'));
 
 $router = new Router($container);
+$router->middleware(new SecurityHeadersMiddleware());
+$router->middleware(new OAuthCacheControlMiddleware());
+
 $register = require dirname(__DIR__) . '/routes/client.php';
+
+if (!is_callable($register)) {
+    throw new RuntimeException('Arquivo de rotas do cliente inválido.');
+}
+
 $register($router);
 
 return new Application($router);

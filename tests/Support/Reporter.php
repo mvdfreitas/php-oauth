@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use RuntimeException;
+
 final class Reporter
 {
     public static int $checks = 0;

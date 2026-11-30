@@ -10,7 +10,8 @@ use App\Core\Response;
 $app = require dirname(__DIR__) . '/bootstrap/app.php';
 
 $request = Request::fromGlobals();
-$action = strtolower((string) ($request->input('action') ?? 'debug'));
+$input = $request->input('action');
+$action = strtolower(is_string($input) && $input !== '' ? $input : 'debug');
 
 if ($action === 'clear_storage') {
     Response::json([

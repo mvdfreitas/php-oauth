@@ -22,6 +22,8 @@ use App\Core\Application;
 use App\Core\Container;
 use App\Core\Router;
 use App\Core\View;
+use App\Middleware\OAuthCacheControlMiddleware;
+use App\Middleware\SecurityHeadersMiddleware;
 use App\Repositories\AuthCodeRepository;
 use App\Repositories\ClientRepository;
 use App\Repositories\TokenRepository;
@@ -32,6 +34,7 @@ use App\Services\Saml\SamlService;
 use App\Services\Storage\StorageService;
 use App\Services\Token\TokenService;
 use App\Services\Totp\TotpService;
+use RuntimeException;
 
 require_once dirname(__DIR__, 2) . '/bootstrap/autoload.php';
 
@@ -87,9 +90,16 @@ final readonly class AppFactory
         $container->set(View::class, new View(dirname(__DIR__, 2) . '/app/Views'));
 
         $router = new Router($container);
+        $router->middleware(new SecurityHeadersMiddleware());
+        $router->middleware(new OAuthCacheControlMiddleware());
 
         foreach (['routes/api.php', 'routes/web.php'] as $routes) {
             $register = require dirname(__DIR__, 2) . '/' . $routes;
+
+            if (!is_callable($register)) {
+                throw new RuntimeException(sprintf('Arquivo de rotas inválido: %s', $routes));
+            }
+
             $register($router);
         }
 

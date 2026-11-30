@@ -14,21 +14,19 @@ set_error_handler(static function (int $severity, string $message, string $file,
     return false;
 });
 
-/** @return list<string> */
+/** @return array<string, string> */
 function environment(): array
 {
     $variables = [];
 
     foreach (getenv() ?: [] as $name => $value) {
-        if (is_string($value)) {
-            $variables[] = $name . '=' . $value;
-        }
+        $variables[$name] = $value;
     }
 
     return $variables;
 }
 
-/** @param list<string> $environment @return resource */
+/** @param list<string> $command @param array<string, string> $environment @return resource */
 function startServer(array $command, array $environment, string $logPath)
 {
     $descriptors = [
@@ -148,9 +146,9 @@ $cookieJar = sys_get_temp_dir() . '/oauth_legacy_' . bin2hex(random_bytes(6)) . 
 $serverLog = sys_get_temp_dir() . '/oauth_legacy_' . bin2hex(random_bytes(6)) . '_server.log';
 $clientLog = sys_get_temp_dir() . '/oauth_legacy_' . bin2hex(random_bytes(6)) . '_client.log';
 $environment = environment();
-$environment[] = 'OAUTH_STORAGE_PATH=' . $storagePath;
-$environment[] = 'OAUTH_SERVER_URL=http://127.0.0.1:8100';
-$environment[] = 'OAUTH_CLIENT_URL=http://127.0.0.1:8101';
+$environment['OAUTH_STORAGE_PATH'] = $storagePath;
+$environment['OAUTH_SERVER_URL'] = 'http://127.0.0.1:8100';
+$environment['OAUTH_CLIENT_URL'] = 'http://127.0.0.1:8101';
 
 $server = null;
 $client = null;

@@ -14,6 +14,15 @@
             "app/Helpers/functions.php"
         ]
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5"
+    },
     "config": {
         "optimize-autoloader": true,
         "sort-packages": true,
@@ -22,7 +31,20 @@
         }
     },
     "scripts": {
-        "start": "php -S localhost:8000 -t public",
-        "dump": "composer dump-autoload -o"
+        "start": "@php -S localhost:8000 -t public",
+        "dump": "@composer dump-autoload -o",
+        "analyse": "@php vendor/bin/phpstan analyse --no-progress",
+        "test": "@php vendor/bin/phpunit",
+        "verify:phase10": "@php tests/verify_phase10.php",
+        "verify:legacy": "@php tests/verify_legacy.php",
+        "verify": [
+            "@verify:phase10",
+            "@verify:legacy"
+        ],
+        "check": [
+            "@analyse",
+            "@test",
+            "@verify"
+        ]
     }
 }

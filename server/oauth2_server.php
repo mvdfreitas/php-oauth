@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 /**
  * Servidor OAuth2 Simples em PHP Puro
  * Sem frameworks - apenas PHP puro
