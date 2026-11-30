@@ -301,6 +301,7 @@ final readonly class AuthorizeController extends Controller
 - [x] **10.12** Remover `session/oauth2_storage.json` do Git, proteger `session/*.json` no `.gitignore` e atualizar a documentação
 - [x] **10.13** Criar `MANUAL_USUARIO.md` com instruções de execução, credenciais, fluxos e solução de problemas
 - [x] **10.14** Ajustar a CSP do cliente para permitir `form-action` na origem do servidor OAuth2 configurada
+- [x] **10.15** Habilitar SAML2 Bearer no cliente de demonstração com chave de teste e script gerador de assertion
 
 ## 7. Checklist de Validação
 

@@ -237,15 +237,32 @@ O `code` volta na query e os tokens no fragment. O cliente troca o `code` pelo t
 
 Este é um fluxo avançado. Ele exige uma assertion SAML assinada, com emissor, audiência e janela de validade aceitos pelo cliente `cliente_saml`.
 
+Use `cliente_saml` no campo **Client ID**. O cliente `cliente_teste` não possui configuração de confiança SAML e produz o erro `Cliente não configurado para SAML2 Bearer`.
+
+Para gerar uma assertion válida com as chaves de teste:
+
+```powershell
+c:\php\php.exe scripts\generate_saml_assertion.php cliente_saml usuario2
+```
+
+Ou via Composer:
+
+```powershell
+c:\php\php.exe C:\composer\composer.phar saml:assertion
+```
+
+Copie o XML impresso no terminal.
+
 1. Selecione **SAML2 Bearer**.
-2. Escolha o modo:
+2. Mantenha `cliente_saml` como **Client ID**.
+3. Escolha o modo:
    - **Grant Type** — a assertion identifica o usuário;
    - **Client Authentication** — a assertion autentica o cliente.
-3. Informe o `client_id`, o escopo e, quando aplicável, o `grant_type`.
-4. Cole a assertion em XML, Base64 ou Base64URL.
-5. Clique em **Solicitar Token com SAML Assertion**.
+4. Informe o escopo e, quando aplicável, o `grant_type`.
+5. Cole a assertion gerada no campo **SAML 2.0 Assertion**.
+6. Clique em **Solicitar Token com SAML Assertion**.
 
-As chaves de teste ficam em `tests/Fixtures/saml_test_private.pem` e `tests/Fixtures/saml_test_public.pem`. A suíte `composer verify` contém um exemplo completo de geração e validação de assertion assinada.
+A configuração de desenvolvimento já confia na chave pública de teste de `tests/Fixtures/saml_test_public.pem`. A suíte `composer verify` também valida esse fluxo ponta a ponta.
 
 ## 7. Endpoints úteis do servidor
 
@@ -372,6 +389,10 @@ Volte ao cliente e inicie o fluxo novamente.
 ### `usuario1` pede um código TOTP
 
 Use um aplicativo autenticador com o segredo exibido na tela de inscrição. O código tem 6 dígitos e troca a cada 30 segundos. Para evitar essa etapa, use `usuario2 / senha456`.
+
+### `Cliente não configurado para SAML2 Bearer`
+
+Você está usando um Client ID sem `saml_trust`. Use `cliente_saml` no campo **Client ID** da tela SAML. Se quiser habilitar outro cliente, adicione `saml_trust` com `issuers`, `audience` e uma chave pública confiável.
 
 ### SAML assertion inválida
 

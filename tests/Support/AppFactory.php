@@ -50,7 +50,7 @@ final readonly class AppFactory
         $appConfig ??= new App($storagePath);
         $storagePath = $appConfig->storagePath;
         $oauthConfig ??= new OAuth();
-        $clients ??= new Clients();
+        $clients ??= Clients::forDevelopment();
         $users ??= new Users();
 
         $storage = new StorageService($storagePath);

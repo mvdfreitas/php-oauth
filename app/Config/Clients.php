@@ -95,6 +95,21 @@ final readonly class Clients
         ],
     ];
 
+    public static function forDevelopment(): self
+    {
+        $publicKeyPath = dirname(__DIR__, 2) . '/tests/Fixtures/saml_test_public.pem';
+        $publicKey = is_file($publicKeyPath) ? file_get_contents($publicKeyPath) : false;
+
+        if (!is_string($publicKey) || $publicKey === '') {
+            return new self();
+        }
+
+        $items = self::DEFAULTS;
+        $items['cliente_saml']['saml_trust']['keys']['public_key_pem'] = $publicKey;
+
+        return new self($items);
+    }
+
     /** @param array<string, array<string, mixed>> $items */
     public function __construct(public array $items = self::DEFAULTS)
     {

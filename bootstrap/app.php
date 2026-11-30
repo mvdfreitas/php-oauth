@@ -39,7 +39,7 @@ $appConfig = App::default();
 $oauthConfig = new OAuth();
 $storage = new StorageService($appConfig->storagePath);
 
-$clientRepository = new ClientRepository(new Clients());
+$clientRepository = new ClientRepository(Clients::forDevelopment());
 $userRepository = new UserRepository(new Users());
 $tokenRepository = new TokenRepository($storage);
 $authCodeRepository = new AuthCodeRepository($storage);

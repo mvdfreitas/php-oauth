@@ -526,7 +526,10 @@ final class OAuthService implements OAuthServiceInterface
         $trust = is_array($trust) ? $trust : [];
 
         if ($trust === []) {
-            throw OAuthException::invalidGrant('Cliente não configurado para SAML2 Bearer');
+            throw OAuthException::invalidGrant(sprintf(
+                'Cliente %s não configurado para SAML2 Bearer',
+                $clientId,
+            ));
         }
 
         $result = $this->saml->validateAssertion($assertion, $trust, $this->app->endpoint('token'), $clientId);

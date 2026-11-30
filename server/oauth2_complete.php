@@ -2249,7 +2249,10 @@ function handleToken() {
 
         $trust = $clients[$client_id]['saml_trust'] ?? [];
         if (!$trust) {
-            return jsonResponse(['error' => 'invalid_grant', 'error_description' => 'Cliente não configurado para SAML2 Bearer'], 400);
+            return jsonResponse([
+                'error' => 'invalid_grant',
+                'error_description' => 'Cliente ' . $client_id . ' não configurado para SAML2 Bearer',
+            ], 400);
         }
 
         $recipient = $config['base_url'] . '/oauth2_complete.php?action=token';

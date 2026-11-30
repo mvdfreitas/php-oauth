@@ -37,6 +37,7 @@
         "test": "@php vendor/bin/phpunit",
         "verify:phase10": "@php tests/verify_phase10.php",
         "verify:legacy": "@php tests/verify_legacy.php",
+        "saml:assertion": "@php scripts/generate_saml_assertion.php",
         "verify": [
             "@verify:phase10",
             "@verify:legacy"
